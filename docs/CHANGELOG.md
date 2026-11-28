@@ -1,5 +1,12 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-28 — M4 Countdown & Calendar Implementation
+
+- Added `src/lib/countdown.ts` with `getCountdownParts` and a shared 1-second ticker (`subscribeSharedTicker` / `useSharedNow`) that pauses when `document.hidden` is true and refreshes on `visibilitychange`.
+- Updated `src/components/Countdown.tsx` for live IST countdown (`2027-01-14T12:30:00+05:30`), wedding-day state, and post-event thank-you state (`afterEventModeAt`), keeping digits `aria-hidden` with a static screen-reader label.
+- Added `src/lib/calendar.ts` and wired per-event `.ics`, combined 3-event `.ics`, and Google Calendar actions in `EventCard.tsx` and `Programme.tsx` (strict `DTSTART`-only `.ics`, 1-hour technical placeholder on Google Calendar `TEMPLATE` URL per `DECISIONS.md` D5).
+- Added unit tests (`tests/unit/calendar.test.ts`, `tests/unit/countdown.test.ts`) and Playwright timezone/calendar E2E tests (`tests/e2e/timezones.spec.ts` across `UTC`, `Europe/London`, and `Asia/Kolkata`).
+
 ## 2026-11-28 — Family Confirmations Applied (D1, D2, D4, D11)
 
 - Updated `src/data/wedding.ts`, `docs/DECISIONS.md`, and `docs/01-PRD.md`:

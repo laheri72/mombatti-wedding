@@ -1,8 +1,16 @@
+import { Button } from "../components/Button";
 import { EventCard } from "../components/EventCard";
 import { Flourish } from "../components/Flourish";
 import { wedding } from "../data/wedding";
+import { buildAllEventsIcs, downloadIcsFile } from "../lib/calendar";
 
 export function Programme() {
+  function handleDownloadAll() {
+    const siteUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+    const ics = buildAllEventsIcs({ siteUrl });
+    downloadIcsFile("mohammed-weds-fatema-programme.ics", ics);
+  }
+
   return (
     <section
       id="programme"
@@ -17,6 +25,15 @@ export function Programme() {
           {wedding.copy.programmeTitle}
         </h2>
         <Flourish className="mt-1" />
+        <p className="mt-2 text-sm text-[var(--muted-ink)]">
+          All times shown in IST (Asia/Kolkata). End times are not specified; your calendar app may
+          assign a default duration.
+        </p>
+        <div className="mt-4 flex justify-center">
+          <Button variant="secondary" onClick={handleDownloadAll}>
+            Add all 3 functions to calendar (.ics)
+          </Button>
+        </div>
       </div>
 
       {/* Vertical timeline on mobile; 3-column layout on desktop */}

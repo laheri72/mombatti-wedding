@@ -1,5 +1,17 @@
 import { wedding, type WeddingEvent } from "../data/wedding";
-import { formatIstDate, formatIstTime, formatIstWeekday, getEventPhase } from "../lib/time";
+import {
+  buildEventIcs,
+  buildGoogleCalendarUrl,
+  downloadIcsFile,
+} from "../lib/calendar";
+import { useSharedNow } from "../lib/countdown";
+import {
+  formatIstDate,
+  formatIstTime,
+  formatIstWeekday,
+  getEventPhase,
+} from "../lib/time";
+import { Button, LinkButton } from "./Button";
 import { Gem } from "./Gem";
 
 const PHASE_LABELS = {
@@ -13,12 +25,19 @@ interface EventCardProps {
 }
 
 export function EventCard({ event }: EventCardProps) {
-  const phase = getEventPhase(event.startsAt);
+  const nowMs = useSharedNow();
+  const phase = getEventPhase(event.startsAt, nowMs);
   const isMain = Boolean(event.isMainEvent);
+  const siteUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+
+  function handleDownloadIcs() {
+    const ics = buildEventIcs(event, { nowMs, siteUrl });
+    downloadIcsFile(`${event.id}-${event.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`, ics);
+  }
 
   return (
     <article
-      className={`relative flex flex-col justify-between rounded-lg border p-5 shadow-sm sm:p-6 ${
+      className={`relative flex h-full flex-col justify-between rounded-lg border p-5 shadow-sm sm:p-6 ${
         isMain
           ? "border-2 border-[var(--gold-600)] bg-[var(--parchment-card)] shadow-md"
           : "border-[var(--gold-500)] bg-[var(--parchment-100)]"
@@ -74,6 +93,27 @@ export function EventCard({ event }: EventCardProps) {
             </dd>
           </div>
         </dl>
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-2 pl-2">
+        <Button
+          variant="secondary"
+          onClick={handleDownloadIcs}
+          aria-label={`Download .ics calendar file for ${event.name}`}
+          className="flex-1 px-3 text-xs sm:text-sm"
+        >
+          Add (.ics)
+        </Button>
+        <LinkButton
+          href={buildGoogleCalendarUrl(event, siteUrl)}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="primary"
+          aria-label={`Add ${event.name} to Google Calendar`}
+          className="flex-1 px-3 text-xs sm:text-sm"
+        >
+          Google Cal
+        </LinkButton>
       </div>
     </article>
   );
