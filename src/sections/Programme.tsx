@@ -1,10 +1,16 @@
 import { Button } from "../components/Button";
 import { EventCard } from "../components/EventCard";
 import { Flourish } from "../components/Flourish";
+import { MotionFrame, TimelineSvgDraw } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
 import { buildAllEventsIcs, downloadIcsFile } from "../lib/calendar";
+import type { MotionTier } from "../lib/motionTier";
 
-export function Programme() {
+interface ProgrammeProps {
+  motionTier: MotionTier;
+}
+
+export function Programme({ motionTier }: ProgrammeProps) {
   function handleDownloadAll() {
     const siteUrl = typeof window !== "undefined" ? window.location.origin : undefined;
     const ics = buildAllEventsIcs({ siteUrl });
@@ -36,10 +42,12 @@ export function Programme() {
         </div>
       </div>
 
+      <TimelineSvgDraw motionTier={motionTier} />
+
       {/* Vertical timeline on mobile; 3-column layout on desktop */}
       <div className="relative mt-6 space-y-5 pl-5 before:absolute before:top-4 before:bottom-4 before:left-2 before:w-0.5 before:bg-[var(--gold-500)] lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0 lg:pl-0 lg:before:hidden">
         {wedding.events.map((event) => (
-          <div key={event.id} className="relative flex">
+          <MotionFrame key={event.id} motionTier={motionTier} className="relative flex">
             <span
               aria-hidden="true"
               className="absolute top-6 -left-[1.15rem] h-3 w-3 rounded-full border-2 border-[var(--gold-600)] bg-[var(--ruby-800)] lg:hidden"
@@ -47,7 +55,7 @@ export function Programme() {
             <div className="w-full">
               <EventCard event={event} />
             </div>
-          </div>
+          </MotionFrame>
         ))}
       </div>
     </section>

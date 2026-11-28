@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { m } from "motion/react";
 import { Button } from "../components/Button";
 import { Gem } from "../components/Gem";
 import { wedding, type EventId } from "../data/wedding";
+import type { MotionTier } from "../lib/motionTier";
 import {
   ApiRequestError,
   TOKEN_RE,
@@ -39,6 +41,7 @@ const ALL_EVENT_IDS: readonly EventId[] = ["e1", "e2", "e3"];
 
 interface RSVPProps {
   config: StatsConfig;
+  motionTier: MotionTier;
   onRsvpConfirmed?: () => void;
 }
 
@@ -95,7 +98,7 @@ function buildWhatsAppFallbackUrl(values: RsvpFormValues, inviteCode: string): s
   return `https://wa.me/${wedding.hostWhatsApp.digits}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
-export default function RSVP({ config, onRsvpConfirmed }: RSVPProps) {
+export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps) {
   const pageState = getWeddingPageState();
   const isClosed = !config.rsvpOpen || pageState === "after-event";
 
@@ -441,9 +444,40 @@ export default function RSVP({ config, onRsvpConfirmed }: RSVPProps) {
         aria-labelledby="rsvp-heading"
         className="bg-ruby-tessellation px-3 py-10 text-[var(--parchment-100)] sm:px-6 sm:py-14"
       >
-        <div className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-6 text-center text-[var(--ink)] shadow-xl sm:p-8">
-          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--gold-500)] bg-[var(--ruby-800)] font-display text-sm font-semibold tracking-widest text-[var(--gold-100)]">
-            {wedding.monogram}
+        <div className="relative mx-auto max-w-[680px] overflow-hidden rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-6 text-center text-[var(--ink)] shadow-xl sm:p-8">
+          <div className="relative mx-auto inline-flex items-center justify-center">
+            {motionTier === "full" ? (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {[
+                  { tx: "-44px", ty: "-34px", bg: "#C09A4A" },
+                  { tx: "46px", ty: "-30px", bg: "#901B32" },
+                  { tx: "-52px", ty: "14px", bg: "#D9BB7D" },
+                  { tx: "54px", ty: "18px", bg: "#C09A4A" },
+                  { tx: "-24px", ty: "-50px", bg: "#901B32" },
+                  { tx: "28px", ty: "-48px", bg: "#D9BB7D" },
+                ].map((c, idx) => (
+                  <span
+                    key={idx}
+                    style={
+                      {
+                        "--tx": c.tx,
+                        "--ty": c.ty,
+                        backgroundColor: c.bg,
+                      } as Record<string, string>
+                    }
+                    className="confetti-speck absolute top-1/2 left-1/2 h-2 w-2 rounded-full"
+                  />
+                ))}
+              </div>
+            ) : null}
+            <m.div
+              initial={motionTier === "full" ? { scale: 1.35, opacity: 0 } : false}
+              animate={motionTier === "full" ? { scale: 1, opacity: 1 } : undefined}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--gold-500)] bg-[var(--ruby-800)] font-display text-sm font-semibold tracking-widest text-[var(--gold-100)] shadow-md"
+            >
+              {wedding.monogram}
+            </m.div>
           </div>
           <h2
             id="rsvp-heading"

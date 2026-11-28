@@ -90,6 +90,10 @@ test.describe("M3 static invitation", () => {
     test(`has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
+    const skipBtn = page.getByRole("button", { name: "Skip" });
+    if (await skipBtn.isVisible()) {
+      await skipBtn.click();
+    }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );

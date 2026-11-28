@@ -2,9 +2,15 @@ import { useState } from "react";
 import { Button, LinkButton } from "../components/Button";
 import { Flourish } from "../components/Flourish";
 import { Gem } from "../components/Gem";
+import { MotionFrame } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
+import type { MotionTier } from "../lib/motionTier";
 
-export function Venue() {
+interface VenueProps {
+  motionTier: MotionTier;
+}
+
+export function Venue({ motionTier }: VenueProps) {
   const [copied, setCopied] = useState(false);
   const mapsHref = wedding.venue.mapsUrl ?? wedding.venue.mapsSearchUrl;
 
@@ -41,9 +47,12 @@ export function Venue() {
       aria-labelledby="venue-heading"
       className="px-3 py-6 sm:px-6 sm:py-10"
     >
-      <div className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-6 py-8 text-center shadow-sm">
+      <MotionFrame
+        motionTier={motionTier}
+        className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-6 py-8 text-center shadow-sm"
+      >
         <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase text-[var(--ruby-800)]">
-          <Gem size={14} />
+          <Gem size={14} glint={motionTier === "full"} />
           Venue
         </div>
         <h2
@@ -82,7 +91,7 @@ export function Venue() {
             />
           </div>
         ) : null}
-      </div>
+      </MotionFrame>
     </section>
   );
 }

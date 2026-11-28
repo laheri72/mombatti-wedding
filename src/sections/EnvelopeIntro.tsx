@@ -1,61 +1,181 @@
+import { useEffect, useState } from "react";
+import { m } from "motion/react";
 import { wedding } from "../data/wedding";
 import type { MotionTier } from "../lib/motionTier";
+import { formatIstDate, formatIstTime, formatIstWeekday } from "../lib/time";
+
+const SESSION_KEY = "mwf_intro_opened";
+
+function readSessionOpened(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeSessionOpened(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    // Ignore when storage is blocked
+  }
+}
 
 interface EnvelopeIntroProps {
   motionTier: MotionTier;
 }
 
-/**
- * Static M3 envelope crest; M6 upgrades this into the interactive tap-to-open reveal.
- */
 export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
+  const [opened, setOpened] = useState<boolean>(
+    () => motionTier === "static" || readSessionOpened(),
+  );
+  const [opening, setOpening] = useState<boolean>(false);
+
+  // Auto-skip immediately if reduced motion becomes active
+  useEffect(() => {
+    if (motionTier === "static" && !opened) {
+      writeSessionOpened();
+      setOpened(true);
+    }
+  }, [motionTier, opened]);
+
+  function handleSkip() {
+    writeSessionOpened();
+    setOpening(false);
+    setOpened(true);
+  }
+
+  function handleOpen() {
+    if (opening || opened) return;
+    setOpening(true);
+    writeSessionOpened();
+    const durationMs = motionTier === "lite" ? 380 : 1850;
+    window.setTimeout(() => {
+      setOpened(true);
+    }, durationMs);
+  }
+
+  if (opened) {
+    return null;
+  }
+
+  const isFull = motionTier === "full";
+
   return (
-    <div
+    <m.div
+      role="dialog"
+      aria-modal="true"
       aria-label={wedding.copy.envelopeCaption}
       data-section="envelope-intro"
       data-motion-tier={motionTier}
-      className="bg-ruby-tessellation border-b-2 border-[var(--gold-500)] px-4 py-3 text-[var(--parchment-100)]"
+      initial={{ opacity: 1 }}
+      animate={opening ? { opacity: 0 } : { opacity: 1 }}
+      transition={{ duration: isFull ? 0.55 : 0.35, delay: isFull && opening ? 1.3 : 0 }}
+      className="bg-ruby-tessellation fixed inset-0 z-50 flex flex-col items-center justify-center px-4 py-6 text-center text-[var(--parchment-100)]"
     >
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 48 48"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <circle cx="24" cy="24" r="22" fill="#901B32" stroke="#D9BB7D" strokeWidth="2" />
-            <circle cx="24" cy="24" r="18" fill="none" stroke="#F2E3BF" strokeWidth="0.75" strokeOpacity="0.6" />
-            <text
-              x="24"
-              y="29"
-              textAnchor="middle"
-              fontFamily="Cinzel, Georgia, serif"
-              fontSize="14"
-              fontWeight="600"
-              letterSpacing="1.5"
-              fill="#FCF3E8"
-            >
-              {wedding.monogram}
-            </text>
-          </svg>
-          <div>
-            <p className="font-heading text-lg leading-tight italic text-[var(--gold-100)]">
-              {wedding.copy.envelopeCaption}
-            </p>
-            <p className="text-xs tracking-wide text-[var(--parchment-200)]">
-              {wedding.copy.heroTitle}
-            </p>
-          </div>
-        </div>
-        <a
-          href="#top"
-          className="inline-flex min-h-12 shrink-0 items-center rounded border border-[var(--gold-300)]/50 px-3 text-xs font-medium tracking-wider uppercase text-[var(--gold-100)] hover:bg-[var(--ruby-800)]"
+      <div className="absolute top-4 right-4">
+        <button
+          type="button"
+          onClick={handleSkip}
+          className="inline-flex min-h-12 cursor-pointer items-center rounded-md border border-[var(--gold-300)]/70 bg-[var(--ruby-950)]/80 px-4 text-sm font-semibold tracking-wider uppercase text-[var(--gold-100)] hover:bg-[var(--ruby-800)]"
         >
           {wedding.copy.skipIntro}
-        </a>
+        </button>
       </div>
-    </div>
+
+      <div className="w-full max-w-md">
+        <p className="font-display text-xs tracking-[0.22em] uppercase text-[var(--gold-300)]">
+          {wedding.mainHijriDate}
+        </p>
+        <h2 className="mt-2 font-heading text-3xl italic text-[var(--parchment-100)] sm:text-4xl">
+          {wedding.copy.heroTitle}
+        </h2>
+        <p className="mt-1 text-sm text-[var(--gold-100)]">
+          {formatIstWeekday(wedding.mainDateIso)}, {formatIstDate(wedding.mainDateIso)} ·{" "}
+          {formatIstTime(wedding.mainDateIso)} IST · {wedding.venue.name}, {wedding.venue.city}
+        </p>
+
+        {/* Folded envelope card */}
+        <div className="relative mx-auto mt-6 w-full max-w-[340px]">
+          {/* Rising inner parchment card */}
+          <m.div
+            aria-hidden="true"
+            initial={{ y: 12, opacity: 0 }}
+            animate={
+              opening && isFull ? { y: -44, opacity: 1 } : { y: 12, opacity: 0 }
+            }
+            transition={{ duration: 0.85, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mb-[-52px] w-[86%] rounded-t-md border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-4 py-5 text-[var(--ruby-900)] shadow-md"
+          >
+            <p className="font-display text-xs tracking-[0.18em] uppercase text-[var(--gold-800)]">
+              {wedding.monogram}
+            </p>
+            <p className="mt-1 font-heading text-xl italic">{wedding.copy.heroTitle}</p>
+          </m.div>
+
+          {/* Envelope body */}
+          <button
+            type="button"
+            onClick={handleOpen}
+            aria-label={`${wedding.copy.envelopeCaption} — ${wedding.copy.envelopeHint}`}
+            className="group relative block w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-6 pt-16 pb-8 text-center text-[var(--ink)] shadow-2xl focus-visible:outline-2 focus-visible:outline-[var(--gold-300)]"
+          >
+            {/* Top triangular envelope flap */}
+            <m.div
+              aria-hidden="true"
+              style={{ transformOrigin: "top center" }}
+              animate={
+                opening && isFull
+                  ? { rotateX: 165, opacity: 0.45 }
+                  : { rotateX: 0, opacity: 1 }
+              }
+              transition={{ duration: 0.65, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute top-0 right-0 left-0 h-24"
+            >
+              <svg viewBox="0 0 340 96" className="h-full w-full" preserveAspectRatio="none">
+                <polygon
+                  points="0,0 340,0 170,92"
+                  fill="#EBD4BD"
+                  stroke="#AD8130"
+                  strokeWidth="2"
+                />
+              </svg>
+            </m.div>
+
+            {/* FM Wax seal */}
+            <m.div
+              aria-hidden="true"
+              animate={
+                opening
+                  ? { scale: 0.72, opacity: 0 }
+                  : isFull
+                    ? { scale: [1, 1.04, 1] }
+                    : { scale: 1 }
+              }
+              transition={
+                opening
+                  ? { duration: 0.35 }
+                  : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="relative z-10 mx-auto flex h-18 w-18 items-center justify-center rounded-full border-2 border-[var(--gold-500)] bg-[var(--ruby-800)] shadow-lg"
+            >
+              <span className="font-display text-base font-semibold tracking-[0.18em] text-[var(--gold-100)]">
+                {wedding.monogram}
+              </span>
+            </m.div>
+
+            <p className="mt-5 font-heading text-2xl font-semibold italic text-[var(--ruby-900)]">
+              {wedding.copy.envelopeCaption}
+            </p>
+            <p className="mt-1 text-sm font-semibold tracking-wider uppercase text-[var(--ruby-700)]">
+              {wedding.copy.envelopeHint}
+            </p>
+          </button>
+        </div>
+      </div>
+    </m.div>
   );
 }

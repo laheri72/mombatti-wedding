@@ -79,6 +79,7 @@ test.describe("M5 RSVP and LiveBoard", () => {
     });
 
     await page.goto("/?g=VALID_TOK_1");
+    await page.getByRole("button", { name: "Skip" }).click();
 
     // Step 1 prefilled
     await expect(page.locator("#rsvp-name")).toHaveValue("Ali Bhai & family");
@@ -167,6 +168,7 @@ test.describe("M5 RSVP and LiveBoard", () => {
     });
 
     await page.goto("/?g=INVALID_TOK_9");
+    await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.locator("#rsvp")).toContainText("This invitation link is invalid or inactive.");
     await page.getByRole("button", { name: "Continue with general RSVP" }).click();
 
@@ -227,6 +229,7 @@ test.describe("M5 RSVP and LiveBoard", () => {
     });
 
     await page.goto("/");
+    await page.getByRole("button", { name: "Skip" }).click();
 
     await expect(page.getByRole("status")).toContainText("Important update");
     await expect(page.locator("#wishes")).toHaveCount(0);
@@ -260,6 +263,7 @@ test.describe("M5 RSVP and LiveBoard", () => {
     });
 
     await page.goto("/");
+    await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.locator("#rsvp")).toContainText("RSVPs are currently closed.");
     await expect(page.locator("#rsvp-name")).toHaveCount(0);
     await expect(page.locator("#wishes")).toContainText("Mubarak to both families!");

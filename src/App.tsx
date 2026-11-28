@@ -1,5 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
+import { GoldDustCanvas } from "./components/GoldDustCanvas";
+import { ScrollProgressThread } from "./components/MotionFrame";
 import { StickyNav } from "./components/StickyNav";
 import { detectMotionTier, subscribeMotionTier, type MotionTier } from "./lib/motionTier";
 import { useWeddingStats } from "./lib/statsStore";
@@ -29,6 +31,8 @@ export function App() {
   return (
     <LazyMotion features={domAnimation} strict>
       <div className="min-h-viewport bg-[var(--parchment-100)] text-[var(--ink)]">
+        <ScrollProgressThread motionTier={motionTier} />
+        <GoldDustCanvas motionTier={motionTier} />
         <EnvelopeIntro motionTier={motionTier} />
         {stats.config.banner ? (
           <div
@@ -39,13 +43,13 @@ export function App() {
           </div>
         ) : null}
         <StickyNav />
-        <main>
-          <Hero />
-          <Invitation />
-          <GroomMessage />
-          <Couple />
-          <Programme />
-          <Venue />
+        <main className="relative z-10">
+          <Hero motionTier={motionTier} />
+          <Invitation motionTier={motionTier} />
+          <GroomMessage motionTier={motionTier} />
+          <Couple motionTier={motionTier} />
+          <Programme motionTier={motionTier} />
+          <Venue motionTier={motionTier} />
           <Suspense
             fallback={
               <section id="rsvp" className="px-4 py-10 text-center text-base">
@@ -53,7 +57,7 @@ export function App() {
               </section>
             }
           >
-            <RSVP config={stats.config} onRsvpConfirmed={refresh} />
+            <RSVP config={stats.config} motionTier={motionTier} onRsvpConfirmed={refresh} />
           </Suspense>
           <LiveBoard stats={stats} onVisibilityChange={handleBoardVisibility} />
         </main>

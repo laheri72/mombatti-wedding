@@ -4,16 +4,22 @@ import bodySrc from "../assets/calligraphy/invitation-body.webp";
 import closingSrc from "../assets/calligraphy/invitation-closing.webp";
 import { CardFrame } from "../components/Cartouche";
 import { Flourish } from "../components/Flourish";
+import { MotionFrame } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
+import type { MotionTier } from "../lib/motionTier";
 
-export function Invitation() {
+interface InvitationProps {
+  motionTier: MotionTier;
+}
+
+export function Invitation({ motionTier }: InvitationProps) {
   return (
     <section
       id="invitation"
       aria-labelledby="invitation-heading"
       className="px-3 py-6 sm:px-6 sm:py-10"
     >
-      <div className="mx-auto max-w-[760px]">
+      <MotionFrame motionTier={motionTier} className="mx-auto max-w-[760px]">
         <CardFrame className="px-4 py-8 sm:px-10 sm:py-10">
           <h2
             id="invitation-heading"
@@ -66,7 +72,7 @@ export function Invitation() {
             {wedding.nikahWording}
           </p>
         </CardFrame>
-      </div>
+      </MotionFrame>
     </section>
   );
 }

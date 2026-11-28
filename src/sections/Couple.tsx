@@ -2,16 +2,25 @@ import groomCalSrc from "../assets/calligraphy/couple-groom.webp";
 import shaadiCalSrc from "../assets/calligraphy/couple-ni-shaadi.webp";
 import brideCalSrc from "../assets/calligraphy/couple-bride.webp";
 import { Flourish } from "../components/Flourish";
+import { ConvergeItem, MotionFrame } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
+import type { MotionTier } from "../lib/motionTier";
 
-export function Couple() {
+interface CoupleProps {
+  motionTier: MotionTier;
+}
+
+export function Couple({ motionTier }: CoupleProps) {
   return (
     <section
       id="couple"
       aria-labelledby="couple-heading"
       className="px-3 py-6 sm:px-6 sm:py-10"
     >
-      <div className="mx-auto max-w-[920px] rounded-lg border border-[var(--gold-500)] bg-[var(--parchment-card)] px-5 py-8 text-center shadow-sm sm:px-8">
+      <MotionFrame
+        motionTier={motionTier}
+        className="mx-auto max-w-[920px] rounded-lg border border-[var(--gold-500)] bg-[var(--parchment-card)] px-5 py-8 text-center shadow-sm sm:px-8"
+      >
         <h2
           id="couple-heading"
           className="font-heading text-3xl italic text-[var(--ruby-900)] sm:text-4xl"
@@ -21,7 +30,11 @@ export function Couple() {
         <Flourish className="mb-6" />
 
         <div className="grid items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
-          <div className="rounded-md border border-[var(--gold-500)]/80 bg-[var(--parchment-card)] p-5">
+          <ConvergeItem
+            motionTier={motionTier}
+            direction="left"
+            className="rounded-md border border-[var(--gold-500)]/80 bg-[var(--parchment-card)] p-5"
+          >
             <img
               src={groomCalSrc}
               alt={`Calligraphy for ${wedding.groom.name}, son of ${wedding.groom.father}`}
@@ -37,9 +50,13 @@ export function Couple() {
             <p className="mt-1 text-base text-[var(--muted-ink)]">
               Son of {wedding.groom.father}
             </p>
-          </div>
+          </ConvergeItem>
 
-          <div className="flex flex-col items-center justify-center py-1">
+          <ConvergeItem
+            motionTier={motionTier}
+            direction="center"
+            className="flex flex-col items-center justify-center py-1"
+          >
             <img
               src={shaadiCalSrc}
               alt={wedding.coupleOrnament}
@@ -52,9 +69,13 @@ export function Couple() {
             <p className="mt-1 font-heading text-lg italic text-[var(--ruby-800)]">
               {wedding.coupleOrnament}
             </p>
-          </div>
+          </ConvergeItem>
 
-          <div className="rounded-md border border-[var(--gold-500)]/80 bg-[var(--parchment-card)] p-5">
+          <ConvergeItem
+            motionTier={motionTier}
+            direction="right"
+            className="rounded-md border border-[var(--gold-500)]/80 bg-[var(--parchment-card)] p-5"
+          >
             <img
               src={brideCalSrc}
               alt={`Calligraphy for ${wedding.bride.name}, daughter of ${wedding.bride.father}`}
@@ -70,9 +91,9 @@ export function Couple() {
             <p className="mt-1 text-base text-[var(--muted-ink)]">
               Daughter of {wedding.bride.father}
             </p>
-          </div>
+          </ConvergeItem>
         </div>
-      </div>
+      </MotionFrame>
     </section>
   );
 }

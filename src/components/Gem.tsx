@@ -1,16 +1,17 @@
 interface GemProps {
   className?: string;
   size?: number;
+  glint?: boolean;
 }
 
-export function Gem({ className = "", size = 18 }: GemProps) {
+export function Gem({ className = "", size = 18, glint = false }: GemProps) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`inline-block shrink-0 ${className}`}
+      className={`inline-block shrink-0 ${glint ? "gem-glint" : ""} ${className}`}
     >
       <polygon
         points="12,2 20,9 12,22 4,9"

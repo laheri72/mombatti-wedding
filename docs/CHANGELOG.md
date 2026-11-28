@@ -1,5 +1,12 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — M6 Envelope Intro & Motion Polish
+
+- Upgraded `EnvelopeIntro.tsx` into a full-screen sealed ruby envelope with FM wax seal, immediate Skip, keyboard-accessible tap-to-open reveal (`<= 2.4s`), session memory (`sessionStorage`), and auto-skip in `static` (`prefers-reduced-motion`) mode.
+- Added scroll-driven motion frames via Motion `LazyMotion(domAnimation)` (`useScroll` + `useTransform` in `MotionFrame.tsx`: `ScrollProgressThread`, `MotionFrame`, `ConvergeItem` for Couple plates, `TimelineSvgDraw` path-length draw on Programme entry, and Hero cartouche scroll parallax).
+- Added one-time gold shimmer (`gold-shimmer-once`), gem interaction glints (`Gem.tsx`), optional full-tier `GoldDustCanvas.tsx` (pauses when `document.hidden`), and RSVP confirmation FM seal + confetti burst.
+- Added `tests/e2e/motion.spec.ts` covering tap-to-open, session persistence, and `prefers-reduced-motion` auto-skip.
+
 ## 2026-11-29 — M5 RSVP, Wishes Wall & Counters Implementation
 
 - Added same-origin `/api/*` client (`src/lib/api.ts`) with 12s GET / 20s POST timeouts, single transient retry reusing `submissionId`, and strict no-retry for application/validation errors.

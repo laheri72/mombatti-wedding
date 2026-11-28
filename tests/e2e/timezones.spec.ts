@@ -9,6 +9,10 @@ for (const timezoneId of ["UTC", "Europe/London", "Asia/Kolkata"] as const) {
     const page = await context.newPage();
 
     await page.goto("/");
+    const skipBtn = page.getByRole("button", { name: "Skip" });
+    if (await skipBtn.isVisible()) {
+      await skipBtn.click();
+    }
 
     await expect(page.locator("#top")).toContainText("14");
     await expect(page.locator("#top")).toContainText("At 12:30 PM");
@@ -29,6 +33,10 @@ test("countdown ticks and calendar downloads omit DTEND while Google Cal uses 1h
 }) => {
   await page.clock.install({ time: new Date("2027-01-14T06:59:58.000Z") }); // 12:29:58 PM IST
   await page.goto("/");
+  const skipBtn = page.getByRole("button", { name: "Skip" });
+  if (await skipBtn.isVisible()) {
+    await skipBtn.click();
+  }
 
   const countdownRegion = page.locator("#top [role='region']");
   await expect(countdownRegion).toContainText("02");

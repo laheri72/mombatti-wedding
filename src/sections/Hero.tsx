@@ -1,16 +1,32 @@
+import { useRef } from "react";
+import { m, useScroll, useTransform } from "motion/react";
 import cartoucheSrc from "../assets/calligraphy/cover-cartouche.webp";
 import fmMonogramSrc from "../assets/ornaments/fm-monogram.webp";
+import { LinkButton } from "../components/Button";
 import { CardFrame } from "../components/Cartouche";
 import { Countdown } from "../components/Countdown";
-import { LinkButton } from "../components/Button";
 import { wedding } from "../data/wedding";
+import type { MotionTier } from "../lib/motionTier";
 import { formatIstTime } from "../lib/time";
 
-export function Hero() {
+interface HeroProps {
+  motionTier: MotionTier;
+}
+
+export function Hero({ motionTier }: HeroProps) {
   const mainTime = formatIstTime(wedding.mainDateIso);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const cartoucheY = useTransform(scrollYProgress, [0, 1], [0, -18]);
+  const cartoucheScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
+  const isFull = motionTier === "full";
 
   return (
-    <header id="top" data-section="hero" className="px-3 py-3 sm:px-6 sm:py-6">
+    <header ref={heroRef} id="top" data-section="hero" className="px-3 py-3 sm:px-6 sm:py-6">
       <div className="mx-auto max-w-[760px]">
         <CardFrame className="px-4 py-4 text-center sm:px-10 sm:py-8">
           {/* Subtle SVG rose-gold & ruby corner accents */}
@@ -41,7 +57,13 @@ export function Hero() {
             {wedding.mainHijriDate}
           </p>
 
-          <div className="mx-auto mt-2 w-44 max-w-[60%] sm:w-56">
+          <m.div
+            style={isFull ? { y: cartoucheY, scale: cartoucheScale } : undefined}
+            initial={isFull ? { opacity: 0.85, scale: 0.96 } : false}
+            animate={isFull ? { opacity: 1, scale: 1 } : undefined}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-2 w-44 max-w-[60%] sm:w-56"
+          >
             <img
               src={cartoucheSrc}
               alt="Arabic calligraphy for Fatema and Mohammed inside a gold scalloped cartouche"
@@ -49,7 +71,7 @@ export function Hero() {
               height={876}
               className="mx-auto h-auto w-full object-contain"
             />
-          </div>
+          </m.div>
 
           {/* Printed cover date lockup */}
           <div className="mx-auto mt-2 max-w-sm text-[var(--ruby-800)]">
@@ -72,7 +94,11 @@ export function Hero() {
             </p>
           </div>
 
-          <h1 className="mt-2 font-heading text-2xl font-semibold italic text-[var(--ruby-900)] sm:text-4xl">
+          <h1
+            className={`mt-2 font-heading text-2xl font-semibold italic sm:text-4xl ${
+              isFull ? "gold-shimmer-once" : "text-[var(--ruby-900)]"
+            }`}
+          >
             {wedding.copy.heroTitle}
           </h1>
           <p className="mt-0.5 text-sm font-medium text-[var(--ink)] sm:text-base">
