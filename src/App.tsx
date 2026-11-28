@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
+import { StickyNav } from "./components/StickyNav";
 import { detectMotionTier, subscribeMotionTier, type MotionTier } from "./lib/motionTier";
 import { EnvelopeIntro } from "./sections/EnvelopeIntro";
 import { Hero } from "./sections/Hero";
@@ -22,6 +23,7 @@ export function App() {
     <LazyMotion features={domAnimation} strict>
       <div className="min-h-viewport bg-[var(--parchment-100)] text-[var(--ink)]">
         <EnvelopeIntro motionTier={motionTier} />
+        <StickyNav />
         <main>
           <Hero />
           <Invitation />

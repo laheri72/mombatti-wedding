@@ -1,21 +1,70 @@
+import { useState } from "react";
+import { Button } from "../components/Button";
 import { wedding } from "../data/wedding";
 
 export function Footer() {
+  const [copied, setCopied] = useState(false);
+
+  async function handleShareInvitation() {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const text = `${wedding.groomMessage.join("\n\n")}\n\n${url}`.trim();
+
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: wedding.copy.shareTitle,
+          text: wedding.groomMessage.join("\n\n"),
+          url,
+        });
+        return;
+      } catch {
+        // Fall through to WhatsApp share
+      }
+    }
+
+    if (typeof window !== "undefined") {
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 3000);
+    }
+  }
+
   return (
     <footer
       id="end"
-      className="safe-bottom bg-[var(--ruby-950)] px-4 py-8 text-center text-[var(--parchment-100)]"
+      className="safe-bottom bg-[var(--ruby-950)] px-4 py-10 text-center text-[var(--parchment-100)]"
     >
-      <p className="font-display text-sm tracking-[0.2em] uppercase text-[var(--gold-300)]">
-        {wedding.monogram}
-      </p>
-      <p className="mt-2 text-base">{wedding.familySignoff}</p>
-      <a
-        href="#top"
-        className="mt-4 inline-flex min-h-12 items-center px-4 text-sm text-[var(--gold-300)] underline"
-      >
-        Back to top
-      </a>
+      <div className="mx-auto max-w-[680px]">
+        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--gold-500)] bg-[var(--ruby-900)] font-display text-sm font-semibold tracking-[0.18em] text-[var(--gold-100)]">
+          {wedding.monogram}
+        </div>
+        <p className="mt-3 font-heading text-2xl italic text-[var(--gold-100)]">
+          {wedding.familySignoff}
+        </p>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <Button variant="ghost-light" onClick={handleShareInvitation}>
+            {copied ? "Opening WhatsApp…" : "Share this invitation"}
+          </Button>
+          {wedding.hostWhatsApp ? (
+            <a
+              href={`https://wa.me/${wedding.hostWhatsApp.digits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center rounded-md border border-[var(--gold-300)]/40 px-4 text-sm font-medium text-[var(--gold-100)] hover:bg-[var(--ruby-800)]/60"
+            >
+              WhatsApp Help ({wedding.hostWhatsApp.display})
+            </a>
+          ) : null}
+          <a
+            href="#top"
+            className="inline-flex min-h-12 items-center px-4 text-sm font-medium text-[var(--gold-300)] underline underline-offset-4 hover:text-[var(--gold-100)]"
+          >
+            Back to top
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }

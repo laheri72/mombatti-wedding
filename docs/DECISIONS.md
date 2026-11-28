@@ -4,17 +4,17 @@ Use this file to record the final answer from the groom/family. Update it before
 
 | ID | Topic | Current working assumption | Final decision | Approved by | Date |
 |---|---|---|---|---|---|
-| D1 | Groom's father/family spelling | Original card Arabic reads مومبتّی; earlier "Mumbaiwala" was wrong | **Use `"Mombattiwala"`** in one field in `wedding.ts` (for father's name and sign-off), marked **needs groom confirmation** | Owner (pending groom confirmation) | 2026-11-28 |
-| D2 | Thursday 12:30 PM slot | One Thursday programme entry | **ONE slot**, event name stays **"Darees & Walima"** with a small **"Nikah" ribbon**; flagged for groom confirmation | Owner (pending groom confirmation) | 2026-11-28 |
+| D1 | Groom's father/family spelling | Original card Arabic reads مومبتّی; earlier "Mumbaiwala" was wrong | **Approved: `"Mombatti wala"`** (with space) in one field in `wedding.ts` (for father's name and sign-off) | Groom / Owner | 2026-11-28 |
+| D2 | Thursday 12:30 PM slot | One Thursday programme entry | **Approved: ONE slot**, event name stays **"Darees & Walima"** with a **"Shaadi"** ribbon (not Nikah) | Groom / Owner | 2026-11-28 |
 | D3 | Venue for all functions | Programme page lists "Mazaar e Najmi, Ujjain" for the whole programme | **Use "Mazaar e Najmi, Ujjain" for all three events** (`e1`, `e2`, `e3`) | Owner | 2026-11-28 |
-| D4 | Exact Maps pin / entrance | Not supplied | **Hide coordinates, street address, and entrance note** until groom supplies a Maps link | Owner | 2026-11-28 |
+| D4 | Exact Maps pin / entrance | Verified Maps link & embed supplied | **Approved:** `https://maps.app.goo.gl/CxNrWsPTGk9KTQDe9` + verified Google Maps embed (no street address/entrance note beyond pin) | Groom / Owner | 2026-11-28 |
 | D5 | Event end-times | Not supplied | **Omit end-times; never invent them.** `.ics` uses `DTSTART` only. If Google Calendar URL requires an end time, use a **1-hour technical default** | Owner | 2026-11-28 |
 | D6 | Invite model | Open link vs invite-only | **Default `inviteOnly: false`** (open link, one row per E.164 phone); keep `?g=TOKEN` optional prefill and server-side caps | Owner | 2026-11-28 |
 | D7 | Household attendance | Whole party vs per-event | **Selected events apply to the whole household** (`adults + kids <= maxParty`) | Owner | 2026-11-28 |
 | D8 | RSVP deadline | Not supplied | **No `rsvpDeadline` for now**; host controls `rsvpOpen` in `Config` sheet | Owner | 2026-11-28 |
 | D9 | Public counters | Disabled vs enabled | **Build counters fully; launch default ON** (`publicCounters: TRUE`), switchable in `Config` | Owner | 2026-11-28 |
 | D10 | Wishes wall | Disabled vs enabled | **Build wishes wall fully; launch default ON** (`wishesWallEnabled: TRUE`), host-approved (`wallApproved`) only; switchable in `Config`. When off, hide only public opt-in checkbox; keep private wish/dua textarea visible | Owner | 2026-11-28 |
-| D11 | Public help number | Not supplied | **Hide host WhatsApp button** until `VITE_HOST_WHATSAPP` is provided | Owner | 2026-11-28 |
+| D11 | Public help number | Optional WhatsApp contact supplied | **Approved:** `+91 62624 04662` (`916262404662`) for optional help & RSVP WhatsApp fallback | Groom / Owner | 2026-11-28 |
 | D12 | Religious text assets | Original PDF / crops | Original PDF at `source/Mohammed_WEDS_Fatema.pdf`; extract crops with `pdftoppm -r 300` at M3; placeholders in M1/M2; **no English gist** | Owner | 2026-11-28 |
 | D13 | Stay / parking / travel / email | Not supplied | **Omit** dress code, parking, travel, stay unless supplied; **email stays omitted** | Owner | 2026-11-28 |
 | D14 | Post-event retention | 30-day retention | **Confirmed:** export privately and delete/archive within 30 days after the wedding | Owner | 2026-11-28 |

@@ -54,11 +54,11 @@ The site must also work as a practical event tool: guests can understand the dat
 | Field | Working value | Status |
 |---|---|---|
 | Groom display name | **Mulla Mohammed** | Supplied by friend |
-| Groom's father | **Mufaddal Bhai Mombattiwala** | Original card Arabic reads مومبتّی; needs groom confirmation |
+| Groom's father | **Mufaddal Bhai Mombatti wala** | Approved (matches Arabic مومبتّي والا) |
 | Bride display name | **Fatema** | Supplied by friend |
 | Bride's father | **Shaikh Mustafa Bhai Rampurawala** | Approved as printed on card |
 | Monogram | **FM** | Printed on cover |
-| Family sign-off | **Mombattiwala family na salaam** | Derived from single `Mombattiwala` field; needs groom confirmation |
+| Family sign-off | **Mombatti wala family na salaam** | Approved (derived from single `Mombatti wala` field) |
 | Nikah wording | Nikah no sharaf Aqa Moula (TUS) na dast mubarak par naseeb thayo che | Approved as printed on card |
 
 Do not infer or publish Arabic spellings of the family names from OCR. If the designer provides original name calligraphy, use the original artwork.
@@ -74,7 +74,7 @@ Do not infer or publish Arabic spellings of the family names from OCR. If the de
 | Main occasion | Wedding / Nikah |
 | Programme label at the same time | **Darees & Walima** |
 
-**Thursday slot decision:** treat Thursday 12:30 PM as **ONE slot**, keeping the printed event name **“Darees & Walima”** with a small **“Nikah” ribbon**; flagged for groom confirmation.
+**Thursday slot decision:** treat Thursday 12:30 PM as **ONE slot**, keeping the printed event name **“Darees & Walima”** with a small **“Shaadi” ribbon** (Darees & Walima is the Shaadi, not Nikah).
 
 ### 4.3 Programme — preserve printed wording
 

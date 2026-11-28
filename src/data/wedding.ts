@@ -3,8 +3,8 @@
  * Components must never hardcode names, dates, times, venue, or sign-off strings.
  */
 
-/** Working surname from card Arabic (مومبتّی) — needs groom confirmation. */
-const GROOM_FAMILY_SURNAME = "Mombattiwala" as const;
+/** Approved surname matching card Arabic (مومبتّي والا). */
+const GROOM_FAMILY_SURNAME = "Mombatti wala" as const;
 
 export type EventId = "e1" | "e2" | "e3";
 
@@ -17,7 +17,6 @@ export interface WeddingEvent {
   readonly venueId: "main-venue";
   readonly isMainEvent?: boolean;
   readonly ribbon?: string;
-  readonly confirmationNote?: string;
 }
 
 export const wedding = {
@@ -26,7 +25,7 @@ export const wedding = {
   timeZone: "Asia/Kolkata",
   locale: "en-IN",
   familySurname: GROOM_FAMILY_SURNAME,
-  familySurnameNeedsConfirmation: true,
+  familySurnameNeedsConfirmation: false,
   groom: {
     name: "Mulla Mohammed",
     father: `Mufaddal Bhai ${GROOM_FAMILY_SURNAME}`,
@@ -41,18 +40,21 @@ export const wedding = {
   familySignoff: `${GROOM_FAMILY_SURNAME} family na salaam`,
   mainDateIso: "2027-01-14T12:30:00+05:30",
   mainHijriDate: "7th Shaban ul Karim 1448 H",
+  hostWhatsApp: {
+    digits: "916262404662",
+    display: "+91 62624 04662",
+  },
   venue: {
     id: "main-venue",
     name: "Mazaar e Najmi",
     city: "Ujjain",
-    /** TODO: hidden until groom supplies a verified Google Maps link */
+    /** Hidden until street/entrance text is separately requested */
     address: null as string | null,
-    /** TODO: hidden until groom supplies a verified Google Maps link */
     entranceNote: null as string | null,
-    /** TODO: hidden until groom supplies a verified Google Maps link */
     coordinates: null as { readonly lat: number; readonly lng: number } | null,
-    /** TODO: family-verified pin only */
-    mapsUrl: null as string | null,
+    mapsUrl: "https://maps.app.goo.gl/CxNrWsPTGk9KTQDe9",
+    mapsEmbedUrl:
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3667.450701755134!2d75.77125199999999!3d23.190240000000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396375004dbb1f3b%3A0xb547972340950b69!2sMazar%20E%20Najmi%20-%20Syedna%20Abdul%20Qadir%20Najmuddin%20Saheb%20RA!5e0!3m2!1sen!2sin!4v1795890069175!5m2!1sen!2sin",
     mapsSearchUrl:
       "https://www.google.com/maps/search/?api=1&query=Mazaar%20e%20Najmi%2C%20Ujjain",
   },
@@ -81,8 +83,7 @@ export const wedding = {
       hijriLabel: "7th Shaban ul karim 1448 H",
       venueId: "main-venue",
       isMainEvent: true,
-      ribbon: "Nikah",
-      confirmationNote: "Thursday Nikah ribbon & slot label awaiting groom confirmation",
+      ribbon: "Shaadi",
     },
   ] as readonly WeddingEvent[],
   mainEventId: "e3" as EventId,

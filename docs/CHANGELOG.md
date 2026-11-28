@@ -1,5 +1,19 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-28 — Family Confirmations Applied (D1, D2, D4, D11)
+
+- Updated `src/data/wedding.ts`, `docs/DECISIONS.md`, and `docs/01-PRD.md`:
+  - Confirmed surname spelling `"Mombatti wala"` (used in `groom.father` and `familySignoff`).
+  - Updated Thursday 12:30 PM `Darees & Walima` ribbon from `"Nikah"` to `"Shaadi"`.
+  - Added verified Google Maps link (`https://maps.app.goo.gl/CxNrWsPTGk9KTQDe9`) and lazy-loaded Google Maps embed in `Venue.tsx`.
+  - Added approved optional WhatsApp help/fallback number (`+91 62624 04662`).
+
+## 2026-11-28 — M3 Static Invitation & PDF Artwork Extraction
+
+- Extracted 300 DPI page renders and cropped authentic artwork from `source/Mohammed WEDS Fatema.pdf` into `src/assets/` (`cover-cartouche.webp`, `bismillah.webp`, `invitation-header.webp`, `invitation-body.webp`, `invitation-closing.webp`, `couple-groom.webp`, `couple-ni-shaadi.webp`, `couple-bride.webp`, `fm-monogram.webp`, `spray-top-right.webp`, `spray-bottom-left.webp`, `flourish-divider.webp`) plus updated `public/og/wedding-cover.jpg` with the real cover cartouche.
+- Implemented reusable components (`Cartouche.tsx`, `Gem.tsx`, `Flourish.tsx`, `EventCard.tsx`, `Countdown.tsx`, `Button.tsx`, `StickyNav.tsx`) and full static sections (`EnvelopeIntro`, `Hero`, `Invitation`, `GroomMessage`, `Couple`, `Programme`, `Venue`, `RSVP` placeholder, `LiveBoard`, `Footer`) sourced strictly from `src/data/wedding.ts`.
+- Verified responsive rendering across `320`, `360`, `390`, `768`, and `1280` CSS px with zero horizontal overflow and zero broken images or console errors.
+
 ## 2026-11-28 — M2 Frontend Scaffold & Design System
 
 - Created Vite + React + TypeScript + Tailwind CSS v4 frontend shell with approved dependencies (`motion`, `zod`, `@fontsource/{cinzel,cormorant-garamond,inter,amiri}`, `vitest`, `@playwright/test`).

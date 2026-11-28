@@ -4,6 +4,7 @@
   --ruby-800: #741629;
   --ruby-700: #901B32;
   --ruby-600: #A9273D;
+  --ruby-card: #6D000A;
 
   --gold-800: #76500F;
   --gold-700: #916A1D;
@@ -13,11 +14,12 @@
   --gold-100: #F2E3BF;
 
   --parchment-100: #FCF3E8;
+  --parchment-card: #F7E1C6;
   --parchment-200: #F5E6D4;
   --parchment-300: #EBD4BD;
   --rose-gold: #C98F7B;
   --ink: #35151A;
-  --muted-ink: #715D58;
+  --muted-ink: #644D49;
 
   --foil: linear-gradient(
     110deg,

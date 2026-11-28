@@ -12,16 +12,17 @@ import { detectMotionTier } from "../../src/lib/motionTier";
 
 describe("wedding data source of truth", () => {
   it("derives groom father and family signoff from the single surname field", () => {
-    expect(wedding.familySurname).toBe("Mombattiwala");
-    expect(wedding.groom.father).toBe("Mufaddal Bhai Mombattiwala");
-    expect(wedding.familySignoff).toBe("Mombattiwala family na salaam");
+    expect(wedding.familySurname).toBe("Mombatti wala");
+    expect(wedding.groom.father).toBe("Mufaddal Bhai Mombatti wala");
+    expect(wedding.familySignoff).toBe("Mombatti wala family na salaam");
   });
 
-  it("keeps unresolved venue details null and omits event end times", () => {
+  it("keeps verified Maps links and omits event end times", () => {
     expect(wedding.venue.address).toBeNull();
     expect(wedding.venue.entranceNote).toBeNull();
     expect(wedding.venue.coordinates).toBeNull();
-    expect(wedding.venue.mapsUrl).toBeNull();
+    expect(wedding.venue.mapsUrl).toBe("https://maps.app.goo.gl/CxNrWsPTGk9KTQDe9");
+    expect(wedding.venue.mapsEmbedUrl).toContain("https://www.google.com/maps/embed?");
 
     expect(wedding.events).toHaveLength(3);
     for (const ev of wedding.events) {
@@ -30,7 +31,7 @@ describe("wedding data source of truth", () => {
     }
     const thursday = wedding.events.find((e) => e.id === "e3");
     expect(thursday?.name).toBe("Darees & Walima");
-    expect(thursday?.ribbon).toBe("Nikah");
+    expect(thursday?.ribbon).toBe("Shaadi");
   });
 
   it("preserves Hijri capitalization rules and verbatim groom message", () => {
