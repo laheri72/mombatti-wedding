@@ -340,7 +340,10 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
       showOnWall: cleanedValues.showOnWall,
       consent: true,
       website: honeypot,
-      elapsedMs: Math.max(0, Date.now() - PAGE_LOAD_MS),
+      elapsedMs:
+        typeof performance !== "undefined"
+          ? Math.max(Math.round(performance.now()), Date.now() - PAGE_LOAD_MS)
+          : Math.max(0, Date.now() - PAGE_LOAD_MS),
       submissionId,
       source: "web",
     };

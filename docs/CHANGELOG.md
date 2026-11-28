@@ -1,5 +1,11 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — M8 Production Deployment Verification & Launch Readiness
+
+- Verified live Cloudflare Pages deployment (`https://mombatti-wedding.pages.dev`) across production HTTP headers, `noindex,nofollow` meta, permissive `/robots.txt`, WhatsApp Open Graph preview (`/og/wedding-cover.jpg`), `/api/stats` caching (`s-maxage=20`), invalid `/api/guest` handling (`no-store`), Google Maps embed loading, and `390px`/`1280px` visual layout.
+- Caught and fixed a production timing bug exposed by deferred `RSVP` chunk loading in `src/sections/RSVP.tsx`: `elapsedMs` now uses `performance.now()` (fallback `Date.now() - PAGE_LOAD_MS`) so guests who jump directly to `#rsvp` and reply quickly after lazy chunk load do not trigger the backend `>= 2500ms` anti-bot heuristic.
+- Verified live browser → Cloudflare Pages Function `/api/*` → Apps Script Web App → private Google Sheet create & same-household update round-trip without leaking PII or altering public attendance counters.
+
 ## 2026-11-29 — M7 QA, Accessibility & Performance Hardening
 
 - Added `@axe-core/playwright` accessibility and M7 QA end-to-end suite (`tests/e2e/qa.spec.ts`) covering all 5 required widths (`320`, `360`, `390`, `768`, `1280` CSS px), `Save-Data` / `lite` tier degradation, `sessionStorage` / `localStorage` disabled resilience, keyboard/reduced-motion accessibility, unapproved-wish exclusion, and public privacy guarantees.
