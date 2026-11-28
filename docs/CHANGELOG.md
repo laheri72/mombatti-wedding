@@ -1,5 +1,12 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — M9 Polish Fixes, Transparent Assets & Scroll Choreography
+
+- Extracted `wedding-assets.zip` into `src/assets/card/` and replaced all cropped/rectangular image placeholders and boxed containers with transparent calligraphy, cutouts, and ornaments (`bismillah-gold.webp`, `cartouche-cover.webp`, `spray-tl/tr/bl/br.webp`, `01..05` invitation-text blocks, `frame-details-gold.webp`, `mohammed.webp`, `fatema.webp`, `shaadi.webp`, `flourish-gold.webp`, and `fm-monogram.webp`), removing obsolete files under `src/assets/calligraphy`, `src/assets/ornaments`, and `src/components/Cartouche.tsx`.
+- Converted sections into alternating full-bleed `card-2-invitation.webp` / `card-3-programme.webp` (`background-size: cover`, `top center` via lazy `SceneCardLayer.tsx`) and deep ruby `#5A0B18` (`.scene-ruby`) scenes (`Hero` → `GroomMessage` → `Invitation` → `Couple` → `Programme` → `Venue` → `RSVP` → `LiveBoard` → `Footer`).
+- Added 4-corner Hero scroll parallax (`spray-tl/tr/bl/br` outward XY + tilt drift) with `bismillah-gold.webp` top opener, left-to-right gold `mask-image` wipe (`MaskWipeReveal`) across all 5 ordered `web/invitation-text/*.webp` blocks plus the scalloped `frame-details-gold.webp` details callout, opposing scroll convergence + rotation in `Couple.tsx` (`mohammed.webp` & `fatema.webp` toward `shaadi.webp`), `flourish-gold.webp` programme dividers, pulsing gem pin in `Venue.tsx`, and copper `fm-monogram.webp` envelope seal.
+- Applied manifest `width`/`height` attributes across all assets, deferred loading for every image and scene background below the hero, fixed `.aura-cream` edge feathering and honeypot label hiding in `RSVP.tsx`, and updated `vite.config.ts` preload for `cartouche-cover`.
+
 ## 2026-11-29 — M8 Production Deployment Verification & Launch Readiness
 
 - Verified live Cloudflare Pages deployment (`https://mombatti-wedding.pages.dev`) across production HTTP headers, `noindex,nofollow` meta, permissive `/robots.txt`, WhatsApp Open Graph preview (`/og/wedding-cover.jpg`), `/api/stats` caching (`s-maxage=20`), invalid `/api/guest` handling (`no-store`), Google Maps embed loading, and `390px`/`1280px` visual layout.

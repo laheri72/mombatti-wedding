@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { m } from "motion/react";
+import card2BgSrc from "../assets/card/web/backgrounds/card-2-invitation.webp";
+import fmMonogramSrc from "../assets/card/web/calligraphy/fm-monogram.webp";
 import { Button } from "../components/Button";
+import { Flourish } from "../components/Flourish";
 import { Gem } from "../components/Gem";
+import { SceneCardLayer } from "../components/SceneCardLayer";
 import { wedding, type EventId } from "../data/wedding";
 import type { MotionTier } from "../lib/motionTier";
 import {
@@ -412,9 +416,10 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
       <section
         id="rsvp"
         aria-labelledby="rsvp-heading"
-        className="bg-ruby-tessellation px-3 py-10 text-[var(--parchment-100)] sm:px-6 sm:py-14"
+        className="relative overflow-hidden bg-[var(--parchment-card)] px-4 py-14 text-[var(--ink)] sm:px-8 sm:py-18"
       >
-        <div className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-6 text-center text-[var(--ink)] shadow-xl sm:p-8">
+        <SceneCardLayer imageSrc={card2BgSrc} />
+        <div className="relative z-10 mx-auto max-w-[640px] rounded-lg bg-[var(--parchment-100)]/90 p-6 text-center shadow-sm backdrop-blur-[2px] sm:p-8">
           <h2
             id="rsvp-heading"
             className="font-heading text-3xl font-semibold italic text-[var(--ruby-900)]"
@@ -445,9 +450,10 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
       <section
         id="rsvp"
         aria-labelledby="rsvp-heading"
-        className="bg-ruby-tessellation px-3 py-10 text-[var(--parchment-100)] sm:px-6 sm:py-14"
+        className="relative overflow-hidden bg-[var(--parchment-card)] px-4 py-14 text-[var(--ink)] sm:px-8 sm:py-18"
       >
-        <div className="relative mx-auto max-w-[680px] overflow-hidden rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-6 text-center text-[var(--ink)] shadow-xl sm:p-8">
+        <SceneCardLayer imageSrc={card2BgSrc} />
+        <div className="relative z-10 mx-auto max-w-[640px] rounded-lg bg-[var(--parchment-100)]/90 p-6 text-center backdrop-blur-[2px] sm:p-8">
           <div className="relative mx-auto inline-flex items-center justify-center">
             {motionTier === "full" ? (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -477,9 +483,17 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
               initial={motionTier === "full" ? { scale: 1.35, opacity: 0 } : false}
               animate={motionTier === "full" ? { scale: 1, opacity: 1 } : undefined}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--gold-500)] bg-[var(--ruby-800)] font-display text-sm font-semibold tracking-widest text-[var(--gold-100)] shadow-md"
+              className="inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] p-2 shadow-md"
             >
-              {wedding.monogram}
+              <img
+                src={fmMonogramSrc}
+                alt={`${wedding.monogram} monogram`}
+                width={384}
+                height={151}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full object-contain"
+              />
             </m.div>
           </div>
           <h2
@@ -560,9 +574,10 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
     <section
       id="rsvp"
       aria-labelledby="rsvp-heading"
-      className="bg-ruby-tessellation px-3 py-10 text-[var(--parchment-100)] sm:px-6 sm:py-14"
+      className="relative overflow-hidden bg-[var(--parchment-card)] px-4 py-14 text-[var(--ink)] sm:px-8 sm:py-18"
     >
-      <div className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-5 text-[var(--ink)] shadow-xl sm:p-8">
+      <SceneCardLayer imageSrc={card2BgSrc} />
+      <div className="relative z-10 mx-auto max-w-[640px] rounded-xl bg-[var(--parchment-100)]/90 p-5 shadow-sm backdrop-blur-[2px] sm:p-8">
         <div className="text-center">
           <p className="font-display text-xs font-semibold tracking-[0.2em] uppercase text-[var(--ruby-800)]">
             {wedding.copy.rsvpCta}
@@ -573,6 +588,7 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
           >
             {wedding.copy.rsvpHeading}
           </h2>
+          <Flourish className="mt-1" />
           {guest ? (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--gold-500)] bg-[var(--parchment-card)] px-3.5 py-1 text-xs font-semibold text-[var(--ruby-800)]">
               <Gem size={12} />
@@ -649,14 +665,14 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
           {/* Honeypot anti-bot field (hidden from assistive tech and users) */}
-          <div className="sr-only" aria-hidden="true">
-            <label htmlFor="rsvp-website">Website</label>
+          <div className="hidden" aria-hidden="true">
             <input
               id="rsvp-website"
               name="website"
               type="text"
               tabIndex={-1}
               autoComplete="off"
+              aria-label="Leave blank"
               value={honeypot}
               onChange={(e) => setHoneypot(e.target.value)}
             />

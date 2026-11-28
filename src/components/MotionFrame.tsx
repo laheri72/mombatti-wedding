@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { m, useScroll, useTransform } from "motion/react";
+import { m, useInView, useScroll, useTransform } from "motion/react";
 import type { MotionTier } from "../lib/motionTier";
 
 interface ScrollProgressThreadProps {
@@ -76,6 +76,7 @@ interface ConvergeItemProps {
   direction: "left" | "right" | "center";
   children: ReactNode;
   className?: string;
+  offsetPx?: number;
 }
 
 /**
@@ -86,25 +87,69 @@ export function ConvergeItem({
   direction,
   children,
   className = "",
+  offsetPx = 28,
 }: ConvergeItemProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 95%", "center 60%"],
+    offset: ["start 95%", "center 58%"],
   });
 
-  const startX = direction === "left" ? -18 : direction === "right" ? 18 : 0;
+  const startX = direction === "left" ? -offsetPx : direction === "right" ? offsetPx : 0;
+  const startRotate = direction === "left" ? -3 : direction === "right" ? 3 : 0;
   const x = useTransform(scrollYProgress, [0, 1], [startX, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], direction === "center" ? [0.9, 1] : [0.97, 1]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [startRotate, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], direction === "center" ? [0.88, 1] : [0.95, 1]);
 
   if (motionTier !== "full") {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <m.div ref={ref} style={{ x, scale }} className={className}>
+    <m.div ref={ref} style={{ x, rotate, scale }} className={className}>
       {children}
     </m.div>
+  );
+}
+
+interface MaskWipeRevealProps {
+  motionTier: MotionTier;
+  children: ReactNode;
+  className?: string;
+  delayMs?: number;
+}
+
+/**
+ * Left-to-right gold mask-wipe reveal for transparent invitation-text calligraphy blocks.
+ */
+export function MaskWipeReveal({
+  motionTier,
+  children,
+  className = "",
+  delayMs = 0,
+}: MaskWipeRevealProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: "some" });
+
+  if (motionTier === "static") {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delayMs}ms` }}
+      className={`gold-mask-wipe relative overflow-hidden ${inView ? "gold-mask-wipe-revealed" : ""} ${className}`}
+    >
+      {children}
+      {inView && motionTier === "full" ? (
+        <span
+          aria-hidden="true"
+          style={{ animationDelay: `${delayMs}ms` }}
+          className="gold-wipe-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[var(--gold-300)]/45 to-transparent"
+        />
+      ) : null}
+    </div>
   );
 }
 

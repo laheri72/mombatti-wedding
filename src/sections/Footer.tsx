@@ -1,4 +1,5 @@
 import { useState } from "react";
+import fmMonogramSrc from "../assets/card/web/calligraphy/fm-monogram.webp";
 import { Button } from "../components/Button";
 import { wedding } from "../data/wedding";
 
@@ -33,11 +34,19 @@ export function Footer() {
   return (
     <footer
       id="end"
-      className="safe-bottom bg-[var(--ruby-950)] px-4 py-10 text-center text-[var(--parchment-100)]"
+      className="safe-bottom border-t border-[var(--gold-500)]/30 bg-[var(--ruby-950)] px-4 py-10 text-center text-[var(--parchment-100)]"
     >
       <div className="mx-auto max-w-[680px]">
-        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--gold-500)] bg-[var(--ruby-900)] font-display text-sm font-semibold tracking-[0.18em] text-[var(--gold-100)]">
-          {wedding.monogram}
+        <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full border border-[var(--gold-500)] bg-[var(--parchment-card)] p-2 shadow-md">
+          <img
+            src={fmMonogramSrc}
+            alt={`${wedding.monogram} monogram`}
+            width={384}
+            height={151}
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full object-contain"
+          />
         </div>
         <p className="mt-3 font-heading text-2xl italic text-[var(--gold-100)]">
           {wedding.familySignoff}

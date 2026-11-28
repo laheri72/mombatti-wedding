@@ -1,4 +1,4 @@
-import flourishSrc from "../assets/ornaments/flourish-divider.webp";
+import flourishSrc from "../assets/card/web/ornaments/flourish-gold.webp";
 
 interface FlourishProps {
   className?: string;
@@ -10,10 +10,11 @@ export function Flourish({ className = "" }: FlourishProps) {
       <img
         src={flourishSrc}
         alt=""
-        width={480}
-        height={58}
+        width={989}
+        height={120}
+        loading="lazy"
         decoding="async"
-        className="h-auto w-56 max-w-full opacity-90 sm:w-72"
+        className="h-auto w-60 max-w-full opacity-95 sm:w-80"
       />
     </div>
   );

@@ -110,8 +110,8 @@ export function App() {
         <StickyNav />
         <main className="relative z-10">
           <Hero motionTier={motionTier} />
-          <Invitation motionTier={motionTier} />
           <GroomMessage motionTier={motionTier} />
+          <Invitation motionTier={motionTier} />
           <Couple motionTier={motionTier} />
           <Programme motionTier={motionTier} />
           <Venue motionTier={motionTier} />
@@ -119,7 +119,10 @@ export function App() {
             {mountRsvp ? (
               <Suspense
                 fallback={
-                  <section id="rsvp" className="bg-ruby-tessellation px-4 py-12 text-center text-[var(--parchment-100)]">
+                  <section
+                    id="rsvp"
+                    className="bg-[var(--parchment-card)] px-4 py-14 text-center text-[var(--ruby-900)]"
+                  >
                     Loading RSVP…
                   </section>
                 }
@@ -130,9 +133,9 @@ export function App() {
               <section
                 id="rsvp"
                 aria-labelledby="rsvp-heading"
-                className="bg-ruby-tessellation px-3 py-10 text-[var(--parchment-100)] sm:px-6 sm:py-14"
+                className="bg-[var(--parchment-card)] px-4 py-14 text-center text-[var(--ink)] sm:px-6 sm:py-18"
               >
-                <div className="mx-auto max-w-[680px] rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-100)] p-6 text-center text-[var(--ink)] shadow-xl sm:p-8">
+                <div className="mx-auto max-w-[640px]">
                   <p className="font-display text-xs font-semibold tracking-[0.2em] uppercase text-[var(--ruby-800)]">
                     {wedding.copy.rsvpCta}
                   </p>

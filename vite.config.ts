@@ -16,7 +16,7 @@ function siteUrlAndPreloadPlugin(siteUrl: string): Plugin {
 
       const preloadTags: string[] = [];
       for (const fileName of Object.keys(bundle)) {
-        if (/^assets\/cover-cartouche-sm-.*\.webp$/.test(fileName)) {
+        if (/^assets\/cartouche-cover-.*\.webp$/.test(fileName)) {
           preloadTags.push(
             `<link rel="preload" as="image" href="/${fileName}" fetchpriority="high" />`,
           );

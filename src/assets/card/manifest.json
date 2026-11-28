@@ -1,0 +1,134 @@
+[
+ {
+  "file": "web/calligraphy/fm-monogram.webp",
+  "width": 384,
+  "height": 151,
+  "use": "FM monogram (copper script). Cover footer, envelope seal, favicon source"
+ },
+ {
+  "file": "web/calligraphy/bismillah-gold.webp",
+  "width": 387,
+  "height": 116,
+  "use": "Gold Bismillah calligraphy. Hero top / invitation opener"
+ },
+ {
+  "file": "web/calligraphy/mohammed.webp",
+  "width": 302,
+  "height": 320,
+  "use": "Ruby calligraphy \"Mohammed\". Names scene"
+ },
+ {
+  "file": "web/calligraphy/fatema.webp",
+  "width": 336,
+  "height": 277,
+  "use": "Ruby calligraphy \"Fatema\". Names scene"
+ },
+ {
+  "file": "web/calligraphy/shaadi.webp",
+  "width": 160,
+  "height": 120,
+  "use": "\"ni shaadi\" calligraphy for the ornament between the names"
+ },
+ {
+  "file": "web/calligraphy/honorific-line-1.webp",
+  "width": 427,
+  "height": 72,
+  "use": "Honorific line from the card paragraph. Use as-is; never retype"
+ },
+ {
+  "file": "web/calligraphy/honorific-line-2.webp",
+  "width": 705,
+  "height": 83,
+  "use": "Honorific line from the card paragraph. Use as-is; never retype"
+ },
+ {
+  "file": "web/ornaments/frame-details-gold.webp",
+  "width": 408,
+  "height": 153,
+  "use": "Gold scalloped outline frame (details box on the card)"
+ },
+ {
+  "file": "web/ornaments/flourish-gold.webp",
+  "width": 989,
+  "height": 120,
+  "use": "Looping gold flourish divider (programme dividers)"
+ },
+ {
+  "file": "web/cutouts/cartouche-cover.webp",
+  "width": 500,
+  "height": 678,
+  "use": "Jeweled gold cartouche with names (cover). Hero centerpiece"
+ },
+ {
+  "file": "web/cutouts/spray-tr.webp",
+  "width": 300,
+  "height": 388,
+  "use": "Ruby/rose-gold leaf spray, anchor top-right (parchment backgrounds)"
+ },
+ {
+  "file": "web/cutouts/spray-bl.webp",
+  "width": 316,
+  "height": 551,
+  "use": "Roses + big teardrop ruby, anchor bottom-left (parchment backgrounds)"
+ },
+ {
+  "file": "web/cutouts/spray-tl.webp",
+  "width": 423,
+  "height": 377,
+  "use": "Ruby leaf spray, anchor top-left (parchment backgrounds)"
+ },
+ {
+  "file": "web/cutouts/spray-br.webp",
+  "width": 411,
+  "height": 425,
+  "use": "Ruby leaf spray, anchor bottom-right (parchment backgrounds)"
+ },
+ {
+  "file": "web/backgrounds/card-1-cover.webp",
+  "width": 976,
+  "height": 1411,
+  "use": "Cover page art: ruby side panels, cartouche, sprays"
+ },
+ {
+  "file": "web/backgrounds/card-2-invitation.webp",
+  "width": 976,
+  "height": 1411,
+  "use": "Invitation page art (no cartouche): scene background"
+ },
+ {
+  "file": "web/backgrounds/card-3-programme.webp",
+  "width": 976,
+  "height": 1411,
+  "use": "Programme page art: scene background"
+ },
+ {
+  "file": "web/invitation-text/01-bismillah-alhamdulillah-couplet.webp",
+  "width": 650,
+  "height": 313,
+  "use": "Bismillah + Alhamdulillah + Urdu couplet (one transparent block)"
+ },
+ {
+  "file": "web/invitation-text/02-lisan-al-dawat-paragraph.webp",
+  "width": 828,
+  "height": 240,
+  "use": "Main invitation paragraph incl. honorific lines. Reveal with a gold mask wipe"
+ },
+ {
+  "file": "web/invitation-text/03-names-parentage-block.webp",
+  "width": 968,
+  "height": 399,
+  "use": "Labels + names calligraphy + parentage as printed (fallback for the Couple scene)"
+ },
+ {
+  "file": "web/invitation-text/04-nikah-and-request.webp",
+  "width": 654,
+  "height": 109,
+  "use": "Nikah line + request to attend"
+ },
+ {
+  "file": "web/invitation-text/05-signoff-salaam.webp",
+  "width": 261,
+  "height": 60,
+  "use": "Sign-off line as printed on the card"
+ }
+]
