@@ -93,10 +93,10 @@ Rules:
 
 ### Step 3 — Wishes and consent
 
-- Optional wish/dua, maximum 280 characters.
-- Optional checkbox: “Show my wish publicly (first name and city only).”
+- Optional private wish/dua, maximum 280 characters (always visible, even when `wishesWallEnabled` is `false`).
+- Optional checkbox (shown only when `wishesWallEnabled` is `true`): “Show my wish publicly (first name and city only).”
 - Required consent: “Okay to save these details so the family can plan.”
-- Wish is not public immediately. It enters the Sheet awaiting host approval.
+- When enabled, the wish is not public immediately. It enters the Sheet awaiting host approval (`wallApproved`).
 - Submit button: **Send my reply**.
 
 ## 5. RSVP state machine
@@ -127,7 +127,7 @@ stateDiagram-v2
 - **Edit my reply** action.
 - Add-to-calendar action.
 - WhatsApp share action.
-- For “No”: “We'll miss you. Your duas are with us 🤍” (approved tone; do not guilt the guest).
+- For “No”: “We'll miss you. Your duas mean a lot.” (approved tone; do not guilt the guest).
 
 Only show success after a confirmed backend response.
 
@@ -191,7 +191,7 @@ Do not show exact “event completed” times when end-times are unknown. The we
 | RSVP closed | Replace form with approved closure message |
 | Storage unavailable | Form still works online; do not claim offline queue is durable |
 | Offline | Keep draft temporarily if storage is available; disclose that it is saved on this device and retry; otherwise show WhatsApp fallback |
-| Wishes disabled | Hide wishes wall and opt-in checkbox |
+| Wishes disabled | Hide wishes wall and public opt-in checkbox; keep optional private wish/dua textarea visible |
 | Public counters disabled | Hide counters; do not show fake/demo counts |
 | No map pin | Show venue name and verified search link; never show guessed coordinates |
 

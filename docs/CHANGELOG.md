@@ -1,5 +1,21 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-28 — M0 Decisions & M1 Backend Implementation
+
+- Logged family/owner decisions D1–D18 in `docs/DECISIONS.md` (confirmed `Mombattiwala` pending groom sign-off, single Thursday `Darees & Walima` slot with `Nikah` ribbon, `Mazaar e Najmi, Ujjain` across all three functions, `inviteOnly: false` default with optional `?g=TOKEN`, public counters & moderated wishes wall ON by default, 30-day retention, verbatim share message, and `source/Mohammed_WEDS_Fatema.pdf` crop plan for M3).
+- Removed duplicate root `README.md` (kept `docs/README.md`).
+- Aligned `docs/03-App-Flow.md` ("We'll miss you. Your duas mean a lot." and private wish textarea kept visible when `wishesWallEnabled=false`).
+- Implemented M1 backend (`backend/Code.gs`, `backend/appsscript.json`, `backend/README.md`) and Cloudflare Pages Functions (`functions/_lib/gas.ts`, `functions/api/stats.ts`, `functions/api/guest.ts`, `functions/api/rsvp.ts`) with:
+  - Unified token format `/^[A-Za-z0-9_-]{8,64}$/` across proxy and Apps Script.
+  - Strict JSON parsing in `gas.ts` returning `502` JSON on non-JSON upstream bodies.
+  - `Cache-Control: public, s-maxage=20` on `/api/stats` (200 responses) and `no-store` on other routes/errors.
+  - `LockService` 8s wait (`waitLock(8000)`) and `lastSubmissionId` deduplication so retries do not double-write or bump `version`.
+  - Explicit country-code E.164 phone normalization (no automatic `+91` guess on arbitrary 10-digit numbers).
+  - Checkbox formatting and boolean normalization (`true` / `"TRUE"` / `"true"`) for `e1..e3` and `wallApproved`.
+  - Removed `MailApp`/`NOTIFY_EMAIL` to minimize OAuth scopes.
+  - Exempted edits from the 2.5s `elapsedMs` check.
+- Added automated Vitest unit tests covering both `backend/Code.gs` and `functions/*`.
+
 ## 2026-11-28 — Specification v2.0
 
 - Added corrected family details supplied by the friend, with the Mumbaiwala/Mombattiwala spelling discrepancy marked for family approval.

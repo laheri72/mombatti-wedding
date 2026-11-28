@@ -48,6 +48,7 @@ Create one private Google Sheet: **Mohammed & Fatema — RSVP Management**.
 | W | `source` | text | client/server | `wa`, `direct`, etc.; sanitised |
 | X | `version` | integer | server | 1 on create, +1 per edit |
 | Y | `hostNotes` | text | host | Never overwritten by guest submission |
+| Z | `lastSubmissionId` | text | client/server | Client UUID for retry deduplication |
 
 Freeze row 1. Format phone and all text columns as plain text.
 
@@ -71,9 +72,9 @@ A token is a bearer link. Anyone who receives the link can use it. Do not descri
 |---|---|---|
 | `banner` | empty | Optional public announcement, ≤ 200 chars |
 | `rsvpOpen` | `TRUE` | Server-side RSVP kill switch |
-| `inviteOnly` | `TRUE` | Require a valid guest token |
-| `publicCounters` | `FALSE` | Allow aggregate public counters |
-| `wishesWallEnabled` | `FALSE` | Allow approved wishes to be displayed |
+| `inviteOnly` | `FALSE` | Require a valid guest token (default open; `?g=TOKEN` optional prefill & caps) |
+| `publicCounters` | `TRUE` | Allow aggregate public counters |
+| `wishesWallEnabled` | `TRUE` | Allow host-approved (`wallApproved`) wishes to be displayed |
 | `rsvpDeadline` | empty | Optional ISO datetime with +05:30 |
 
 ### 2.4 `Dashboard` — host summary

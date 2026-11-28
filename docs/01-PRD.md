@@ -54,12 +54,12 @@ The site must also work as a practical event tool: guests can understand the dat
 | Field | Working value | Status |
 |---|---|---|
 | Groom display name | **Mulla Mohammed** | Supplied by friend |
-| Groom's father | **Mufaddal Bhai Mumbaiwala** | Friend's correction; spelling conflicts with original card extraction; family approval required |
+| Groom's father | **Mufaddal Bhai Mombattiwala** | Original card Arabic reads مومبتّی; needs groom confirmation |
 | Bride display name | **Fatema** | Supplied by friend |
-| Bride's father | **Shaikh Mustafa Bhai Rampurawala** | Supplied by friend |
+| Bride's father | **Shaikh Mustafa Bhai Rampurawala** | Approved as printed on card |
 | Monogram | **FM** | Printed on cover |
-| Family sign-off | **Mumbaiwala family na salaam** | Working text; confirm spelling with family before release |
-| Nikah wording | Nikah no sharaf Aqa Moula (TUS) na dast mubarak par naseeb thayo che | Meaning/wording follows invitation; use only approved source text/artwork |
+| Family sign-off | **Mombattiwala family na salaam** | Derived from single `Mombattiwala` field; needs groom confirmation |
+| Nikah wording | Nikah no sharaf Aqa Moula (TUS) na dast mubarak par naseeb thayo che | Approved as printed on card |
 
 Do not infer or publish Arabic spellings of the family names from OCR. If the designer provides original name calligraphy, use the original artwork.
 
@@ -74,7 +74,7 @@ Do not infer or publish Arabic spellings of the family names from OCR. If the de
 | Main occasion | Wedding / Nikah |
 | Programme label at the same time | **Darees & Walima** |
 
-**Important unresolved point:** the cover and invitation identify the main wedding/Nikah at 12:30 PM, while the programme page calls the Thursday slot “Darees & Walima” at the same 12:30 PM. The current working model treats this as one Thursday slot with the Nikah included, but the groom must confirm the exact guest-facing label. Until then, render the programme label exactly as printed and do not invent a separate second Thursday event.
+**Thursday slot decision:** treat Thursday 12:30 PM as **ONE slot**, keeping the printed event name **“Darees & Walima”** with a small **“Nikah” ribbon**; flagged for groom confirmation.
 
 ### 4.3 Programme — preserve printed wording
 
@@ -86,8 +86,8 @@ Do not infer or publish Arabic spellings of the family names from OCR. If the de
 
 - Timezone for every start time: `Asia/Kolkata` / IST (`+05:30`).
 - The card does not specify end-times. Do not display end-times.
-- The programme page places “Mazaar e Najmi, Ujjain” below the three entries. Treat it as the working venue for all functions only after the family confirms that all three are at the same venue.
-- Preserve spellings **Katha**, **Mama Mosala**, **Darees**, **Pannat**, **Walima** as supplied. Do not “correct” family terminology.
+- **Venue:** **Mazaar e Najmi, Ujjain** is printed for the whole programme and applies to all three events (`e1`, `e2`, `e3`). Hide street address, coordinates, and entrance note until the groom supplies a Maps link.
+- Preserve spellings **Katha**, **Mama Mosala**, **Darees**, **Pannat**, **Walima**, and printed Hijri casing (`Shaban ul karim` on programme cards; `Shaban ul Karim` elsewhere). Do not “correct” family terminology.
 
 ### 4.4 Groom's invitation message — exact user-supplied copy
 
