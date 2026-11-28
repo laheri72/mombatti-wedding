@@ -1,0 +1,38 @@
+:root {
+  --ruby-950: #390711;
+  --ruby-900: #520B1A;
+  --ruby-800: #741629;
+  --ruby-700: #901B32;
+  --ruby-600: #A9273D;
+
+  --gold-800: #76500F;
+  --gold-700: #916A1D;
+  --gold-600: #AD8130;
+  --gold-500: #C09A4A;
+  --gold-300: #D9BB7D;
+  --gold-100: #F2E3BF;
+
+  --parchment-100: #FCF3E8;
+  --parchment-200: #F5E6D4;
+  --parchment-300: #EBD4BD;
+  --rose-gold: #C98F7B;
+  --ink: #35151A;
+  --muted-ink: #715D58;
+
+  --foil: linear-gradient(
+    110deg,
+    #916A1D 0%,
+    #D9BB7D 34%,
+    #FFF0C9 50%,
+    #C09A4A 68%,
+    #76500F 100%
+  );
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --font-display: "Cinzel", Georgia, serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Amiri", Georgia, serif;
+}

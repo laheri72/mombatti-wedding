@@ -1,5 +1,14 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-28 — M2 Frontend Scaffold & Design System
+
+- Created Vite + React + TypeScript + Tailwind CSS v4 frontend shell with approved dependencies (`motion`, `zod`, `@fontsource/{cinzel,cormorant-garamond,inter,amiri}`, `vitest`, `@playwright/test`).
+- Added `src/data/wedding.ts` as the single source of truth with `GROOM_FAMILY_SURNAME = "Mombattiwala"` (flagged for groom confirmation), `Darees & Walima` with `Nikah` ribbon, `Mazaar e Najmi, Ujjain` across all three functions, `null` placeholders for unconfirmed venue/end-time fields, verbatim groom message, and Hijri casing rules.
+- Added `src/styles/tokens.css`, `src/styles/globals.css`, `src/lib/time.ts` (IST `+05:30` / `Asia/Kolkata` formatting and phase helpers), `src/lib/motionTier.ts` (`static | lite | full`), and empty section shells in `src/sections/*` wrapped in `LazyMotion(domAnimation)` with lazy-loaded `RSVP`.
+- Configured `vite.config.ts` to require an absolute `https://` `VITE_SITE_URL` on production builds and inject absolute Open Graph URLs into `index.html`.
+- Added `public/robots.txt` (permissive `Allow: /` alongside `noindex,nofollow` meta), `public/_headers`, `public/favicon.svg`, placeholder `public/og/wedding-cover.jpg`, and `wrangler.toml`.
+- Added unit tests (`tests/unit/weddingData.test.ts`, `tests/unit/functionsSmoke.test.ts`) and Playwright E2E smoke test (`tests/e2e/smoke.spec.ts`).
+
 ## 2026-11-28 — M0 Decisions & M1 Backend Implementation
 
 - Logged family/owner decisions D1–D18 in `docs/DECISIONS.md` (confirmed `Mombattiwala` pending groom sign-off, single Thursday `Darees & Walima` slot with `Nikah` ribbon, `Mazaar e Najmi, Ujjain` across all three functions, `inviteOnly: false` default with optional `?g=TOKEN`, public counters & moderated wishes wall ON by default, 30-day retention, verbatim share message, and `source/Mohammed_WEDS_Fatema.pdf` crop plan for M3).
