@@ -1,5 +1,12 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — M7 QA, Accessibility & Performance Hardening
+
+- Added `@axe-core/playwright` accessibility and M7 QA end-to-end suite (`tests/e2e/qa.spec.ts`) covering all 5 required widths (`320`, `360`, `390`, `768`, `1280` CSS px), `Save-Data` / `lite` tier degradation, `sessionStorage` / `localStorage` disabled resilience, keyboard/reduced-motion accessibility, unapproved-wish exclusion, and public privacy guarantees.
+- Added source and compiled `dist/` privacy checks in `tests/unit/securityBundle.test.ts` verifying zero occurrences of `GAS_WEBAPP_URL`, Apps Script `script.google.com`/`AKfycb` URLs, or unapproved `"Mumbaiwala"` spelling.
+- Fixed WCAG 2.1 AA contrast findings flagged by axe-core: darkened `--muted-ink` to `#59423E` in `src/styles/tokens.css`, switched `GroomMessage.tsx` `"Personal Note"` heading to `var(--gold-100)` without opacity reduction, and removed scroll-fade opacity reduction in `MotionFrame.tsx`.
+- Hardened mobile performance and layout stability: generated 380w `src/assets/calligraphy/cover-cartouche-sm.webp` with responsive `srcSet` and `fetchPriority="high"` in `Hero.tsx`, injected font/LCP `<link rel="preload">` tags in `vite.config.ts`, deferred `GoldDustCanvas` until envelope dismissal and deferred lazy `RSVP` preload until near-scroll/hash/invite-token/idle in `App.tsx`, and locked single-line fluid sizing on envelope/hero headings (`EnvelopeIntro.tsx`, `Hero.tsx`) to eliminate multi-line font-swap CLS (`0.188` -> `0.039`).
+
 ## 2026-11-29 — M6 Envelope Intro & Motion Polish
 
 - Upgraded `EnvelopeIntro.tsx` into a full-screen sealed ruby envelope with FM wax seal, immediate Skip, keyboard-accessible tap-to-open reveal (`<= 2.4s`), session memory (`sessionStorage`), and auto-skip in `static` (`prefers-reduced-motion`) mode.

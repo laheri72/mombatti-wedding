@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { m, useScroll, useTransform } from "motion/react";
 import cartoucheSrc from "../assets/calligraphy/cover-cartouche.webp";
+import cartoucheSmSrc from "../assets/calligraphy/cover-cartouche-sm.webp";
 import fmMonogramSrc from "../assets/ornaments/fm-monogram.webp";
 import { LinkButton } from "../components/Button";
 import { CardFrame } from "../components/Cartouche";
@@ -59,16 +60,17 @@ export function Hero({ motionTier }: HeroProps) {
 
           <m.div
             style={isFull ? { y: cartoucheY, scale: cartoucheScale } : undefined}
-            initial={isFull ? { opacity: 0.85, scale: 0.96 } : false}
-            animate={isFull ? { opacity: 1, scale: 1 } : undefined}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto mt-2 w-44 max-w-[60%] sm:w-56"
           >
             <img
               src={cartoucheSrc}
+              srcSet={`${cartoucheSmSrc} 380w, ${cartoucheSrc} 640w`}
+              sizes="(max-width: 640px) 190px, 240px"
               alt="Arabic calligraphy for Fatema and Mohammed inside a gold scalloped cartouche"
               width={640}
               height={876}
+              fetchPriority="high"
+              decoding="sync"
               className="mx-auto h-auto w-full object-contain"
             />
           </m.div>
@@ -94,13 +96,15 @@ export function Hero({ motionTier }: HeroProps) {
             </p>
           </div>
 
-          <h1
-            className={`mt-2 font-heading text-2xl font-semibold italic sm:text-4xl ${
-              isFull ? "gold-shimmer-once" : "text-[var(--ruby-900)]"
-            }`}
-          >
-            {wedding.copy.heroTitle}
-          </h1>
+          <div className="mt-2 min-h-[36px] sm:min-h-[44px]">
+            <h1
+              className={`w-full whitespace-nowrap font-heading text-[clamp(1.15rem,5vw,2.25rem)] leading-[1.2] font-semibold italic ${
+                isFull ? "gold-shimmer-once" : "text-[var(--ruby-900)]"
+              }`}
+            >
+              {wedding.copy.heroTitle}
+            </h1>
+          </div>
           <p className="mt-0.5 text-sm font-medium text-[var(--ink)] sm:text-base">
             {wedding.venue.name}, {wedding.venue.city}
           </p>

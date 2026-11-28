@@ -26,9 +26,10 @@ function writeSessionOpened(): void {
 
 interface EnvelopeIntroProps {
   motionTier: MotionTier;
+  onDismissed?: () => void;
 }
 
-export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
+export function EnvelopeIntro({ motionTier, onDismissed }: EnvelopeIntroProps) {
   const [opened, setOpened] = useState<boolean>(
     () => motionTier === "static" || readSessionOpened(),
   );
@@ -39,13 +40,15 @@ export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
     if (motionTier === "static" && !opened) {
       writeSessionOpened();
       setOpened(true);
+      onDismissed?.();
     }
-  }, [motionTier, opened]);
+  }, [motionTier, opened, onDismissed]);
 
   function handleSkip() {
     writeSessionOpened();
     setOpening(false);
     setOpened(true);
+    onDismissed?.();
   }
 
   function handleOpen() {
@@ -55,6 +58,7 @@ export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
     const durationMs = motionTier === "lite" ? 380 : 1850;
     window.setTimeout(() => {
       setOpened(true);
+      onDismissed?.();
     }, durationMs);
   }
 
@@ -74,7 +78,7 @@ export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
       initial={{ opacity: 1 }}
       animate={opening ? { opacity: 0 } : { opacity: 1 }}
       transition={{ duration: isFull ? 0.55 : 0.35, delay: isFull && opening ? 1.3 : 0 }}
-      className="bg-ruby-tessellation fixed inset-0 z-50 flex flex-col items-center justify-center px-4 py-6 text-center text-[var(--parchment-100)]"
+      className="bg-ruby-tessellation fixed inset-0 z-50 flex flex-col items-center justify-start overflow-y-auto px-4 pt-20 pb-8 text-center text-[var(--parchment-100)] sm:pt-28"
     >
       <div className="absolute top-4 right-4">
         <button
@@ -87,28 +91,32 @@ export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
       </div>
 
       <div className="w-full max-w-md">
-        <p className="font-display text-xs tracking-[0.22em] uppercase text-[var(--gold-300)]">
-          {wedding.mainHijriDate}
-        </p>
-        <h2 className="mt-2 font-heading text-3xl italic text-[var(--parchment-100)] sm:text-4xl">
-          {wedding.copy.heroTitle}
-        </h2>
-        <p className="mt-1 text-sm text-[var(--gold-100)]">
-          {formatIstWeekday(wedding.mainDateIso)}, {formatIstDate(wedding.mainDateIso)} ·{" "}
-          {formatIstTime(wedding.mainDateIso)} IST · {wedding.venue.name}, {wedding.venue.city}
-        </p>
+        <div className="min-h-[156px] sm:min-h-[132px]">
+          <p className="font-display text-xs leading-5 tracking-[0.22em] uppercase text-[var(--gold-300)]">
+            {wedding.mainHijriDate}
+          </p>
+          <div className="mt-2 min-h-[44px]">
+            <h2 className="w-full whitespace-nowrap font-heading text-[clamp(1.3rem,5.4vw,2.25rem)] leading-[1.15] italic text-[var(--parchment-100)]">
+              {wedding.copy.heroTitle}
+            </h2>
+          </div>
+          <p className="mt-1.5 min-h-[40px] text-sm leading-5 text-[var(--gold-100)]">
+            {formatIstWeekday(wedding.mainDateIso)}, {formatIstDate(wedding.mainDateIso)} ·{" "}
+            {formatIstTime(wedding.mainDateIso)} IST · {wedding.venue.name}, {wedding.venue.city}
+          </p>
+        </div>
 
         {/* Folded envelope card */}
         <div className="relative mx-auto mt-6 w-full max-w-[340px]">
-          {/* Rising inner parchment card */}
+          {/* Rising inner parchment card (positioned absolutely so it causes 0 layout shift) */}
           <m.div
             aria-hidden="true"
-            initial={{ y: 12, opacity: 0 }}
+            initial={{ y: 8, opacity: 0 }}
             animate={
-              opening && isFull ? { y: -44, opacity: 1 } : { y: 12, opacity: 0 }
+              opening && isFull ? { y: -56, opacity: 1 } : { y: 8, opacity: 0 }
             }
             transition={{ duration: 0.85, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mb-[-52px] w-[86%] rounded-t-md border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-4 py-5 text-[var(--ruby-900)] shadow-md"
+            className="pointer-events-none absolute top-0 right-[7%] left-[7%] z-0 rounded-t-md border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-4 py-5 text-[var(--ruby-900)] shadow-md"
           >
             <p className="font-display text-xs tracking-[0.18em] uppercase text-[var(--gold-800)]">
               {wedding.monogram}
@@ -120,8 +128,7 @@ export function EnvelopeIntro({ motionTier }: EnvelopeIntroProps) {
           <button
             type="button"
             onClick={handleOpen}
-            aria-label={`${wedding.copy.envelopeCaption} — ${wedding.copy.envelopeHint}`}
-            className="group relative block w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-6 pt-16 pb-8 text-center text-[var(--ink)] shadow-2xl focus-visible:outline-2 focus-visible:outline-[var(--gold-300)]"
+            className="group relative z-10 block w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--gold-500)] bg-[var(--parchment-card)] px-6 pt-16 pb-8 text-center text-[var(--ink)] shadow-2xl focus-visible:outline-2 focus-visible:outline-[var(--gold-300)]"
           >
             {/* Top triangular envelope flap */}
             <m.div

@@ -43,9 +43,8 @@ export function MotionFrame({ motionTier, children, className = "" }: MotionFram
     offset: ["start 95%", "start 45%"],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [24, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.975, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.85, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.98, 1]);
 
   if (motionTier === "static") {
     return <div className={className}>{children}</div>;
@@ -54,10 +53,10 @@ export function MotionFrame({ motionTier, children, className = "" }: MotionFram
   if (motionTier === "lite") {
     return (
       <m.div
-        initial={{ opacity: 0.88, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ y: 10 }}
+        whileInView={{ y: 0 }}
         viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className={className}
       >
         {children}
@@ -66,7 +65,7 @@ export function MotionFrame({ motionTier, children, className = "" }: MotionFram
   }
 
   return (
-    <m.div ref={ref} style={{ y, scale, opacity }} className={className}>
+    <m.div ref={ref} style={{ y, scale }} className={className}>
       {children}
     </m.div>
   );

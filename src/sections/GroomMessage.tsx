@@ -28,7 +28,7 @@ export function GroomMessage({ motionTier }: GroomMessageProps) {
               {wedding.groom.name}
             </h2>
           </div>
-          <span className="font-display text-xs tracking-[0.15em] uppercase text-[var(--gold-300)]">
+          <span className="font-display text-xs tracking-[0.15em] uppercase text-[var(--gold-100)]">
             Personal Note
           </span>
         </div>
@@ -52,12 +52,12 @@ export function GroomMessage({ motionTier }: GroomMessageProps) {
             return (
               <m.p
                 key={index}
-                initial={{ opacity: 0.65, y: 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 8 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{
-                  duration: 0.4,
-                  delay: index * 0.05,
+                  duration: 0.35,
+                  delay: index * 0.04,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className={classes}
