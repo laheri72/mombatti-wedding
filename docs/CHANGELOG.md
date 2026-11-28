@@ -1,5 +1,13 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — M5 RSVP, Wishes Wall & Counters Implementation
+
+- Added same-origin `/api/*` client (`src/lib/api.ts`) with 12s GET / 20s POST timeouts, single transient retry reusing `submissionId`, and strict no-retry for application/validation errors.
+- Added Zod schema & E.164 country-code normalization (`src/lib/rsvpSchema.ts`), temporary 2-hour offline draft storage (`src/lib/draftStorage.ts`, safe when storage is disabled), and `useWeddingStats` (`src/lib/statsStore.ts`) with 60s + jitter + exponential backoff polling active only when `#wishes` is visible and tab is active.
+- Implemented full 3-step household `RSVP.tsx` (lazy-loaded with Zod) supporting `?g=TOKEN` lookup, prefill, allowed-event filtering, combined `adults + kids <= maxParty` validation, `yes/maybe/no` branches, private wish textarea always visible, moderated public opt-in checkbox gated by `wishesWallEnabled`, edit flow, closed state, and WhatsApp fallback (`+91 62624 04662`).
+- Implemented `LiveBoard.tsx` (`counters` + approved `wall` gated by `Config` flags, hidden when disabled) and optional announcement `banner` in `App.tsx`.
+- Added unit tests (`tests/unit/rsvpSchema.test.ts`) and Playwright E2E tests (`tests/e2e/rsvp.spec.ts`).
+
 ## 2026-11-28 — M4 Countdown & Calendar Implementation
 
 - Added `src/lib/countdown.ts` with `getCountdownParts` and a shared 1-second ticker (`subscribeSharedTicker` / `useSharedNow`) that pauses when `document.hidden` is true and refreshes on `visibilitychange`.

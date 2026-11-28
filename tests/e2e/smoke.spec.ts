@@ -11,6 +11,27 @@ test.describe("M3 static invitation", () => {
     });
     page.on("pageerror", (err) => errors.push(err.message));
 
+    await page.route("**/api/stats", async (route) => {
+      await route.fulfill({
+        json: {
+          ok: true,
+          serverNow: "2026-11-28T18:00:00.000Z",
+          config: {
+            banner: "",
+            rsvpOpen: true,
+            publicCounters: true,
+            wishesWallEnabled: true,
+          },
+          counters: {
+            householdsYes: 0,
+            guestsYes: 0,
+            events: { e1: 0, e2: 0, e3: 0 },
+          },
+          wall: [],
+        },
+      });
+    });
+
     const robotsRes = await request.get("/robots.txt");
     expect(robotsRes.status()).toBe(200);
     const robotsText = await robotsRes.text();

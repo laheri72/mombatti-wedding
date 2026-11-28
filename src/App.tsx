@@ -1,7 +1,8 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { StickyNav } from "./components/StickyNav";
 import { detectMotionTier, subscribeMotionTier, type MotionTier } from "./lib/motionTier";
+import { useWeddingStats } from "./lib/statsStore";
 import { EnvelopeIntro } from "./sections/EnvelopeIntro";
 import { Hero } from "./sections/Hero";
 import { Invitation } from "./sections/Invitation";
@@ -16,13 +17,27 @@ const RSVP = lazy(() => import("./sections/RSVP"));
 
 export function App() {
   const [motionTier, setMotionTier] = useState<MotionTier>(() => detectMotionTier());
+  const [boardInView, setBoardInView] = useState(false);
+  const { stats, refresh } = useWeddingStats(boardInView);
 
   useEffect(() => subscribeMotionTier(setMotionTier), []);
+
+  const handleBoardVisibility = useCallback((visible: boolean) => {
+    setBoardInView(visible);
+  }, []);
 
   return (
     <LazyMotion features={domAnimation} strict>
       <div className="min-h-viewport bg-[var(--parchment-100)] text-[var(--ink)]">
         <EnvelopeIntro motionTier={motionTier} />
+        {stats.config.banner ? (
+          <div
+            role="status"
+            className="border-b border-[var(--gold-500)] bg-[var(--gold-100)] px-4 py-2 text-center text-sm font-medium text-[var(--ruby-900)]"
+          >
+            {stats.config.banner}
+          </div>
+        ) : null}
         <StickyNav />
         <main>
           <Hero />
@@ -38,9 +53,9 @@ export function App() {
               </section>
             }
           >
-            <RSVP />
+            <RSVP config={stats.config} onRsvpConfirmed={refresh} />
           </Suspense>
-          <LiveBoard />
+          <LiveBoard stats={stats} onVisibilityChange={handleBoardVisibility} />
         </main>
         <Footer />
       </div>
