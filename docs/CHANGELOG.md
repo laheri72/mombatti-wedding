@@ -6,7 +6,7 @@
 - Added `src/data/wedding.ts` as the single source of truth with `GROOM_FAMILY_SURNAME = "Mombattiwala"` (flagged for groom confirmation), `Darees & Walima` with `Nikah` ribbon, `Mazaar e Najmi, Ujjain` across all three functions, `null` placeholders for unconfirmed venue/end-time fields, verbatim groom message, and Hijri casing rules.
 - Added `src/styles/tokens.css`, `src/styles/globals.css`, `src/lib/time.ts` (IST `+05:30` / `Asia/Kolkata` formatting and phase helpers), `src/lib/motionTier.ts` (`static | lite | full`), and empty section shells in `src/sections/*` wrapped in `LazyMotion(domAnimation)` with lazy-loaded `RSVP`.
 - Configured `vite.config.ts` to require an absolute `https://` `VITE_SITE_URL` on production builds and inject absolute Open Graph URLs into `index.html`.
-- Added `public/robots.txt` (permissive `Allow: /` alongside `noindex,nofollow` meta), `public/_headers`, `public/favicon.svg`, placeholder `public/og/wedding-cover.jpg`, and `wrangler.toml`.
+- Added `public/robots.txt` (permissive `Allow: /` alongside `noindex,nofollow` meta), `public/_headers`, `public/favicon.svg`, and placeholder `public/og/wedding-cover.jpg` (removed `wrangler.toml` so Cloudflare Pages uses Dashboard environment variables instead of `wrangler.toml` override).
 - Added unit tests (`tests/unit/weddingData.test.ts`, `tests/unit/functionsSmoke.test.ts`) and Playwright E2E smoke test (`tests/e2e/smoke.spec.ts`).
 
 ## 2026-11-28 — M0 Decisions & M1 Backend Implementation
