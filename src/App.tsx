@@ -1,8 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { GoldDustCanvas } from "./components/GoldDustCanvas";
+import { JewelLoader } from "./components/JewelLoader";
 import { ScrollProgressThread } from "./components/MotionFrame";
 import { wedding } from "./data/wedding";
+import { TOKEN_RE, fetchGuest, type GuestInfo } from "./lib/api";
 import { detectMotionTier, subscribeMotionTier, type MotionTier } from "./lib/motionTier";
 import { useWeddingStats } from "./lib/statsStore";
 import { Couple } from "./sections/Couple";
@@ -19,6 +21,11 @@ const Admin = lazy(() => import("./pages/Admin"));
 function isAdminPath(): boolean {
   if (typeof window === "undefined") return false;
   return /^\/admin\/?$/i.test(window.location.pathname);
+}
+
+function readInviteCode(): string {
+  if (typeof window === "undefined") return "";
+  return (new URLSearchParams(window.location.search).get("g") ?? "").trim();
 }
 
 function hasTokenOrRsvpHash(): boolean {
@@ -39,18 +46,72 @@ function readIntroAlreadyOpened(tier: MotionTier): boolean {
 }
 
 export function App() {
+  const adminRoute = isAdminPath();
   const [motionTier, setMotionTier] = useState<MotionTier>(() => detectMotionTier());
   const [introDismissed, setIntroDismissed] = useState<boolean>(() =>
     readIntroAlreadyOpened(detectMotionTier()),
   );
+  const [pointerActive, setPointerActive] = useState(false);
+
+  const [inviteCode] = useState<string>(() => (adminRoute ? "" : readInviteCode()));
+  const [guest, setGuest] = useState<GuestInfo | null>(null);
+  const [guestLoading, setGuestLoading] = useState<boolean>(() => Boolean(inviteCode));
+  const [tokenInvalid, setTokenInvalid] = useState(false);
+
   const [mountRsvp, setMountRsvp] = useState<boolean>(() => hasTokenOrRsvpHash());
   const rsvpSentinelRef = useRef<HTMLDivElement | null>(null);
-  const adminRoute = isAdminPath();
   const { stats, refresh } = useWeddingStats(false);
 
   useEffect(() => subscribeMotionTier(setMotionTier), []);
 
-  // Defer loading the RSVP chunk until the user scrolls near #rsvp, clicks #rsvp, or browser is idle
+  // Activate interactive cursor/touch glitter immediately upon user pointer movement
+  useEffect(() => {
+    if (adminRoute || motionTier !== "full" || pointerActive) return;
+    const activate = () => setPointerActive(true);
+    window.addEventListener("pointermove", activate, { passive: true, once: true });
+    window.addEventListener("pointerdown", activate, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("pointermove", activate);
+      window.removeEventListener("pointerdown", activate);
+    };
+  }, [adminRoute, motionTier, pointerActive]);
+
+  // Shared single guest lookup used by BOTH EnvelopeIntro and RSVP (eliminates duplicate waits)
+  useEffect(() => {
+    if (adminRoute || !inviteCode) return;
+
+    if (!TOKEN_RE.test(inviteCode)) {
+      setGuestLoading(false);
+      setTokenInvalid(true);
+      return;
+    }
+
+    let cancelled = false;
+    setGuestLoading(true);
+    setTokenInvalid(false);
+
+    fetchGuest(inviteCode)
+      .then((info) => {
+        if (cancelled) return;
+        if (!info) {
+          setTokenInvalid(true);
+          return;
+        }
+        setGuest(info);
+      })
+      .catch(() => {
+        if (!cancelled) setTokenInvalid(true);
+      })
+      .finally(() => {
+        if (!cancelled) setGuestLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminRoute, inviteCode]);
+
+  // Preload tiny RSVP section chunk smoothly without cold wait
   useEffect(() => {
     if (adminRoute || mountRsvp) return;
 
@@ -59,9 +120,9 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
 
-    const idleTimer = window.setTimeout(() => setMountRsvp(true), 1200);
-
+    const idleTimer = window.setTimeout(() => setMountRsvp(true), 700);
     const el = rsvpSentinelRef.current;
+
     if (!el || typeof IntersectionObserver === "undefined") {
       setMountRsvp(true);
       return () => {
@@ -77,7 +138,7 @@ export function App() {
           observer.disconnect();
         }
       },
-      { rootMargin: "500px 0px" },
+      { rootMargin: "700px 0px" },
     );
     observer.observe(el);
 
@@ -92,12 +153,20 @@ export function App() {
     setIntroDismissed(true);
   }, []);
 
+  const handleGuestStatusSaved = useCallback(
+    (status: "yes" | "no") => {
+      setGuest((prev) => (prev ? { ...prev, currentStatus: status } : prev));
+      refresh();
+    },
+    [refresh],
+  );
+
   if (adminRoute) {
     return (
       <Suspense
         fallback={
-          <div className="min-h-viewport bg-[var(--parchment-100)] p-8 text-center text-[var(--ruby-900)]">
-            Loading host console…
+          <div className="min-h-viewport flex items-center justify-center bg-[var(--parchment-100)] p-8">
+            <JewelLoader label="Preparing host console…" />
           </div>
         }
       >
@@ -110,8 +179,14 @@ export function App() {
     <LazyMotion features={domAnimation} strict>
       <div className="min-h-viewport bg-[var(--parchment-100)] text-[var(--ink)]">
         <ScrollProgressThread motionTier={motionTier} />
-        {introDismissed ? <GoldDustCanvas motionTier={motionTier} /> : null}
-        <EnvelopeIntro motionTier={motionTier} onDismissed={handleIntroDismissed} />
+        {introDismissed || pointerActive ? <GoldDustCanvas motionTier={motionTier} /> : null}
+        <EnvelopeIntro
+          motionTier={motionTier}
+          inviteCode={inviteCode}
+          guest={guest}
+          guestLoading={guestLoading}
+          onDismissed={handleIntroDismissed}
+        />
         {stats.config.banner ? (
           <div
             role="status"
@@ -134,15 +209,20 @@ export function App() {
             {mountRsvp ? (
               <Suspense
                 fallback={
-                  <section
-                    id="rsvp"
-                    className="bg-[var(--parchment-card)] px-4 py-14 text-center text-[var(--ruby-900)]"
-                  >
-                    Loading RSVP…
+                  <section id="rsvp" className="bg-[var(--parchment-card)] px-4 py-14">
+                    <JewelLoader label="Unsealing RSVP…" />
                   </section>
                 }
               >
-                <RSVP config={stats.config} motionTier={motionTier} onRsvpConfirmed={refresh} />
+                <RSVP
+                  config={stats.config}
+                  motionTier={motionTier}
+                  inviteCode={inviteCode}
+                  guest={guest}
+                  guestLoading={guestLoading}
+                  tokenInvalid={tokenInvalid}
+                  onRsvpConfirmed={handleGuestStatusSaved}
+                />
               </Suspense>
             ) : (
               <section

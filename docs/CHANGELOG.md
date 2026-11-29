@@ -1,5 +1,13 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — Personalized Opening Envelope, Jewel Theme & Cursor Glitter
+
+- Lifted shared guest lookup (`fetchGuest`) into `App.tsx` (single fetch per load, zero duplicate loading steps) and preloaded `RSVP` earlier so `EnvelopeIntro` greets invited `?g=TOKEN` guests immediately on the opening sealed envelope (`For <Display Name>`) while `RSVP` renders without a secondary spinner.
+- Added `JewelLoader.tsx` (rotating filigree ring around faceted ruby gem) replacing plain loading text in Suspense fallbacks and token checks, plus `.jewel-shimmer-pill` warm champagne loading shimmer.
+- Added `JewelBackdrop.tsx` subtle faceted ruby/diamond background motifs and `.scene-ruby` jewel bokeh glow across `#5A0B18` scenes (`EnvelopeIntro`, `Couple`, `Venue`), `.jewel-glass` frosted parchment glass styling on `#rsvp`, `.scene-feather-edge` mask transitions on `SceneCardLayer`, and main Shaadi card translucent sheen.
+- Upgraded `GoldDustCanvas.tsx` with passive cursor-trail and tap 4-point gold & ruby starlight glittering (active only in `full` motion tier, starting seamlessly on first pointer interaction or envelope dismissal, and disabled on `prefers-reduced-motion` / `lite`).
+- Verified guest name display on opening envelope in `tests/e2e/rsvp.spec.ts`.
+
 ## 2026-11-29 — 1-Tap Token RSVP, Read-Only Bare Card & `/admin` Console
 
 - Replaced the 3-step RSVP form in `src/sections/RSVP.tsx` with a zero-friction **1-tap `Yes, Inshallah` / `Can't make it` flow** for personalized `/?g=TOKEN` links (default headcount `1` and `e3` Shaadi; zero name/phone/city/headcount/wish inputs), and made the bare URL (`/` without `?g=`) a **read-only invitation card**.

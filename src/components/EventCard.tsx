@@ -28,10 +28,10 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article
-      className={`relative flex h-full flex-col justify-between rounded-lg border p-5 shadow-sm sm:p-6 ${
+      className={`relative flex h-full flex-col justify-between rounded-lg border p-5 sm:p-6 ${
         isMain
-          ? "border-2 border-[var(--gold-600)] bg-[var(--parchment-card)] shadow-md"
-          : "border-[var(--gold-500)] bg-[var(--parchment-100)]"
+          ? "border-2 border-[var(--gold-600)] bg-[var(--parchment-card)]/95 shadow-[0_10px_28px_rgba(173,129,48,0.22)] backdrop-blur-xs"
+          : "border-[var(--gold-500)] bg-[var(--parchment-100)]/95 shadow-sm backdrop-blur-xs"
       }`}
     >
       <div

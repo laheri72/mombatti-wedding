@@ -1,5 +1,6 @@
 import { Flourish } from "../components/Flourish";
 import { Gem } from "../components/Gem";
+import { JewelBackdrop } from "../components/JewelBackdrop";
 import { MotionFrame } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
 import type { MotionTier } from "../lib/motionTier";
@@ -13,9 +14,10 @@ export function Venue({ motionTier }: VenueProps) {
     <section
       id="venue"
       aria-labelledby="venue-heading"
-      className="scene-ruby relative px-5 py-12 text-center text-[var(--parchment-100)] sm:px-8 sm:py-16"
+      className="scene-ruby relative overflow-hidden px-5 py-12 text-center text-[var(--parchment-100)] sm:px-8 sm:py-16"
     >
-      <MotionFrame motionTier={motionTier} className="mx-auto max-w-[680px]">
+      <JewelBackdrop motionTier={motionTier} />
+      <MotionFrame motionTier={motionTier} className="relative z-10 mx-auto max-w-[680px]">
         <div className="inline-flex items-center gap-2 font-display text-xs font-semibold tracking-[0.2em] uppercase text-[var(--gold-300)]">
           <span className="relative inline-flex items-center justify-center">
             {motionTier === "full" ? (

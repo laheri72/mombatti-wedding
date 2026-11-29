@@ -2,6 +2,7 @@ import fatemaCalSrc from "../assets/card/web/calligraphy/fatema.webp";
 import mohammedCalSrc from "../assets/card/web/calligraphy/mohammed.webp";
 import shaadiCalSrc from "../assets/card/web/calligraphy/shaadi.webp";
 import { Flourish } from "../components/Flourish";
+import { JewelBackdrop } from "../components/JewelBackdrop";
 import { ConvergeItem, MotionFrame } from "../components/MotionFrame";
 import { wedding } from "../data/wedding";
 import type { MotionTier } from "../lib/motionTier";
@@ -17,7 +18,8 @@ export function Couple({ motionTier }: CoupleProps) {
       aria-labelledby="couple-heading"
       className="scene-ruby relative overflow-hidden px-4 py-12 text-center text-[var(--parchment-100)] sm:px-8 sm:py-16"
     >
-      <MotionFrame motionTier={motionTier} className="mx-auto max-w-[880px]">
+      <JewelBackdrop motionTier={motionTier} />
+      <MotionFrame motionTier={motionTier} className="relative z-10 mx-auto max-w-[880px]">
         <h2
           id="couple-heading"
           className="font-heading text-3xl italic text-[var(--gold-100)] sm:text-4xl"

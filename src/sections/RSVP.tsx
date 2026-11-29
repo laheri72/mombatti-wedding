@@ -4,12 +4,11 @@ import card2BgSrc from "../assets/card/web/backgrounds/card-2-invitation.webp";
 import fmMonogramSrc from "../assets/card/web/calligraphy/fm-monogram.webp";
 import { Button } from "../components/Button";
 import { Flourish } from "../components/Flourish";
+import { JewelLoader } from "../components/JewelLoader";
 import { SceneCardLayer } from "../components/SceneCardLayer";
 import { wedding } from "../data/wedding";
 import {
   ApiRequestError,
-  TOKEN_RE,
-  fetchGuest,
   generateSubmissionId,
   submitRsvp,
   type GuestInfo,
@@ -24,21 +23,25 @@ const PAGE_LOAD_MS = Date.now();
 interface RSVPProps {
   config: StatsConfig;
   motionTier: MotionTier;
-  onRsvpConfirmed?: () => void;
+  inviteCode: string;
+  guest: GuestInfo | null;
+  guestLoading: boolean;
+  tokenInvalid: boolean;
+  onRsvpConfirmed?: (status: "yes" | "no") => void;
 }
 
-export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps) {
-  const initialToken =
-    typeof window !== "undefined"
-      ? (new URLSearchParams(window.location.search).get("g") ?? "").trim()
-      : "";
-
-  const [inviteCode] = useState(initialToken);
-  const [guest, setGuest] = useState<GuestInfo | null>(null);
-  const [guestLoading, setGuestLoading] = useState(() => Boolean(initialToken));
-  const [tokenInvalid, setTokenInvalid] = useState(false);
-
-  const [savedStatus, setSavedStatus] = useState<"yes" | "no" | null>(null);
+export default function RSVP({
+  config,
+  motionTier,
+  inviteCode,
+  guest,
+  guestLoading,
+  tokenInvalid,
+  onRsvpConfirmed,
+}: RSVPProps) {
+  const [savedStatus, setSavedStatus] = useState<"yes" | "no" | null>(() =>
+    guest?.currentStatus === "yes" || guest?.currentStatus === "no" ? guest.currentStatus : null,
+  );
   const [editing, setEditing] = useState(false);
   const [justSubmittedYes, setJustSubmittedYes] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -50,47 +53,14 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
     failedStatus: "yes" | "no";
   } | null>(null);
 
+  useEffect(() => {
+    if (guest?.currentStatus === "yes" || guest?.currentStatus === "no") {
+      setSavedStatus(guest.currentStatus);
+    }
+  }, [guest?.currentStatus]);
+
   const isClosed = !config.rsvpOpen || getWeddingPageState() === "after-event";
   const mainEvent = wedding.events.find((e) => e.id === wedding.mainEventId);
-
-  useEffect(() => {
-    if (!inviteCode) return;
-
-    if (!TOKEN_RE.test(inviteCode)) {
-      setGuestLoading(false);
-      setTokenInvalid(true);
-      return;
-    }
-
-    let cancelled = false;
-    setGuestLoading(true);
-    setTokenInvalid(false);
-
-    fetchGuest(inviteCode)
-      .then((info) => {
-        if (cancelled) return;
-        if (!info) {
-          setTokenInvalid(true);
-          return;
-        }
-        setGuest(info);
-        if (info.currentStatus === "yes" || info.currentStatus === "no") {
-          setSavedStatus(info.currentStatus);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setTokenInvalid(true);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setGuestLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [inviteCode]);
 
   async function handleRespond(choice: "yes" | "no") {
     if (!guest || submitting) return;
@@ -125,7 +95,7 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
       setEditing(false);
       setJustSubmittedYes(choice === "yes");
       setSubmissionId(generateSubmissionId());
-      onRsvpConfirmed?.();
+      onRsvpConfirmed?.(choice);
     } catch (err) {
       const retryable = err instanceof ApiRequestError ? err.retryable : true;
       const message = err instanceof Error ? err.message : wedding.copy.rsvpOffline;
@@ -144,7 +114,7 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
     >
       <SceneCardLayer imageSrc={card2BgSrc} />
 
-      <div className="relative z-10 mx-auto max-w-[600px] rounded-xl bg-[var(--parchment-100)]/92 p-6 text-center shadow-sm backdrop-blur-[2px] sm:p-10">
+      <div className="jewel-glass relative z-10 mx-auto max-w-[600px] rounded-xl p-6 text-center sm:p-10">
         <p className="font-display text-xs font-semibold tracking-[0.2em] uppercase text-[var(--ruby-800)]">
           {wedding.copy.rsvpCta}
         </p>
@@ -159,9 +129,7 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
         {/* Read-only view when opened without ?g=TOKEN */}
         {!inviteCode ? (
           <div className="mt-4 space-y-3 text-base text-[var(--ink)]">
-            <p>
-              Kindly reply using the personal invitation link sent to you on WhatsApp.
-            </p>
+            <p>Kindly reply using the personal invitation link sent to you on WhatsApp.</p>
             {wedding.hostWhatsApp ? (
               <p className="text-sm text-[var(--muted-ink)]">
                 Need help?{" "}
@@ -177,7 +145,9 @@ export default function RSVP({ config, motionTier, onRsvpConfirmed }: RSVPProps)
             ) : null}
           </div>
         ) : guestLoading ? (
-          <p className="mt-4 text-sm text-[var(--muted-ink)]">Checking your invitation link…</p>
+          <div className="mt-4">
+            <JewelLoader label="Unsealing your personal invitation…" compact />
+          </div>
         ) : tokenInvalid || !guest ? (
           <div role="alert" className="mt-4 space-y-2 text-base text-[var(--ink)]">
             <p className="font-semibold text-[var(--ruby-800)]">

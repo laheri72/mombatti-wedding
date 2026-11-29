@@ -67,6 +67,9 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
     });
 
     await page.goto("/?g=VALID_TOK_1");
+    await expect(page.locator('[data-section="envelope-intro"]')).toContainText(
+      "Ali Bhai & family",
+    );
     await page.getByRole("button", { name: "Skip" }).click();
 
     await expect(page.locator("#rsvp")).toContainText("Assalamo Alaikum, Ali Bhai & family");

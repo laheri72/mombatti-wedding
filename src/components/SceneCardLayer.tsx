@@ -37,7 +37,7 @@ export function SceneCardLayer({ imageSrc }: SceneCardLayerProps) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0"
+      className="scene-feather-edge pointer-events-none absolute inset-0 z-0"
       style={{
         backgroundImage: loaded ? `url(${imageSrc})` : undefined,
         backgroundSize: "cover",
