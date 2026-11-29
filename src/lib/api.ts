@@ -63,12 +63,18 @@ export interface RsvpSuccessResponse {
 export interface AdminGuestRecord {
   readonly code: string;
   readonly displayName: string;
+  readonly expectedGuests: number;
   readonly maxParty: number;
   readonly active: boolean;
+  readonly archived: boolean;
   readonly notes: string;
   readonly sent: boolean;
+  readonly sentAt: string | null;
   readonly status: "yes" | "maybe" | "no" | null;
   readonly totalGuests: number;
+  readonly respondedAt: string | null;
+  readonly replySource: "guest" | "admin" | null;
+  readonly createdAt: string;
   readonly updatedAt: string;
 }
 
@@ -78,12 +84,32 @@ export interface AdminSummary {
   readonly yes: number;
   readonly no: number;
   readonly pending: number;
+  readonly archived?: number;
+  readonly expectedHeadcount?: number;
+  readonly confirmedHeadcount?: number;
+}
+
+export interface AdminConfig {
+  readonly rsvpOpen: boolean;
+  readonly banner: string;
+  readonly publicCounters: boolean;
 }
 
 export interface AdminListResponse {
   readonly ok: true;
   readonly guests: readonly AdminGuestRecord[];
   readonly summary: AdminSummary;
+  readonly config?: AdminConfig;
+}
+
+export interface AdminHistoryEntry {
+  readonly id: string;
+  readonly oldStatus: string | null;
+  readonly newStatus: string;
+  readonly totalGuests: number;
+  readonly actor: "guest" | "admin";
+  readonly note: string;
+  readonly createdAt: string;
 }
 
 export interface AdminBulkAddResponse {
@@ -250,12 +276,53 @@ export async function submitRsvp(payload: RsvpPayload): Promise<RsvpSuccessRespo
   }
 }
 
-export async function fetchAdminGuests(adminKey: string): Promise<AdminListResponse> {
+async function adminPost<T extends { ok: true }>(
+  body: Record<string, unknown>,
+  fallbackError: string,
+  timeoutMs = 15_000,
+): Promise<T> {
+  const { status, data } = await fetchJsonWithTimeout(
+    "/api/admin",
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    timeoutMs,
+  );
+
+  if (!data || typeof data !== "object") {
+    throw new ApiRequestError(fallbackError, status >= 500, status);
+  }
+  const record = data as Partial<T> & Partial<ApiErrorResponse>;
+  if (status >= 400 || record.ok !== true) {
+    throw new ApiRequestError(record.error || fallbackError, status >= 500, status);
+  }
+  return record as unknown as T;
+}
+
+export async function adminLogin(passcode: string): Promise<{ ok: true }> {
+  return adminPost<{ ok: true }>(
+    { action: "admin_login", passcode },
+    "Unable to verify admin passcode.",
+  );
+}
+
+export async function adminLogout(): Promise<{ ok: true }> {
+  return adminPost<{ ok: true }>(
+    { action: "admin_logout" },
+    "Unable to sign out.",
+  );
+}
+
+export async function fetchAdminGuests(): Promise<AdminListResponse> {
   const { status, data } = await fetchJsonWithTimeout(
     "/api/admin",
     {
       method: "GET",
-      headers: { Accept: "application/json", "X-Admin-Key": adminKey },
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
     },
     15_000,
   );
@@ -274,60 +341,58 @@ export async function fetchAdminGuests(adminKey: string): Promise<AdminListRespo
   return record as AdminListResponse;
 }
 
-export async function adminBulkAddGuests(
-  adminKey: string,
-  names: string[],
-): Promise<AdminBulkAddResponse> {
-  const { status, data } = await fetchJsonWithTimeout(
-    "/api/admin",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Admin-Key": adminKey,
-      },
-      body: JSON.stringify({ action: "admin_bulk_add", names }),
-    },
+export async function adminBulkAddGuests(names: string[]): Promise<AdminBulkAddResponse> {
+  return adminPost<AdminBulkAddResponse>(
+    { action: "admin_bulk_add", names },
+    "Unable to add guests.",
     20_000,
   );
-
-  if (!data || typeof data !== "object") {
-    throw new ApiRequestError("Unable to create invite links.", status >= 500, status);
-  }
-  const record = data as Partial<AdminBulkAddResponse> & Partial<ApiErrorResponse>;
-  if (status >= 400 || record.ok !== true) {
-    throw new ApiRequestError(
-      record.error || "Unable to add guests.",
-      status >= 500,
-      status,
-    );
-  }
-  return record as AdminBulkAddResponse;
 }
 
-export async function adminUpdateGuest(
-  adminKey: string,
-  payload: { code: string; sent?: boolean; active?: boolean },
-): Promise<{ ok: true; code: string; sent: boolean; active: boolean }> {
-  const { status, data } = await fetchJsonWithTimeout(
-    "/api/admin",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Admin-Key": adminKey,
-      },
-      body: JSON.stringify({ action: "admin_update", ...payload }),
-    },
-    15_000,
-  );
+export async function adminUpdateGuest(payload: {
+  code: string;
+  displayName?: string;
+  expectedGuests?: number;
+  notes?: string;
+  sent?: boolean;
+  active?: boolean;
+  archived?: boolean;
+  status?: "yes" | "no" | "pending";
+}): Promise<{ ok: true; code: string; sent: boolean; active: boolean; guest?: AdminGuestRecord }> {
+  return adminPost<{
+    ok: true;
+    code: string;
+    sent: boolean;
+    active: boolean;
+    guest?: AdminGuestRecord;
+  }>({ action: "admin_update", ...payload }, "Unable to update guest.");
+}
 
-  if (!data || typeof data !== "object") {
-    throw new ApiRequestError("Unable to update guest status.", status >= 500, status);
-  }
-  const record = data as { ok?: boolean; error?: string; code?: string; sent?: boolean; active?: boolean };
-  if (status >= 400 || record.ok !== true) {
-    throw new ApiRequestError(record.error || "Unable to update guest.", status >= 500, status);
-  }
-  return record as { ok: true; code: string; sent: boolean; active: boolean };
+export async function fetchAdminHistory(
+  code: string,
+): Promise<{ ok: true; code: string; history: readonly AdminHistoryEntry[] }> {
+  return adminPost<{ ok: true; code: string; history: readonly AdminHistoryEntry[] }>(
+    { action: "admin_history", code },
+    "Unable to load reply history.",
+  );
+}
+
+export async function adminSaveConfig(payload: {
+  rsvpOpen?: boolean;
+  banner?: string;
+  publicCounters?: boolean;
+}): Promise<{ ok: true; config: AdminConfig }> {
+  return adminPost<{ ok: true; config: AdminConfig }>(
+    { action: "admin_config", ...payload },
+    "Unable to save event settings.",
+  );
+}
+
+export async function adminDeleteArchivedGuest(
+  code: string,
+): Promise<{ ok: true; deletedCode: string }> {
+  return adminPost<{ ok: true; deletedCode: string }>(
+    { action: "admin_delete", code },
+    "Unable to delete archived guest.",
+  );
 }

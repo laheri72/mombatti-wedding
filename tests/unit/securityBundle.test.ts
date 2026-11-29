@@ -27,7 +27,9 @@ describe("frontend source and bundle privacy check", () => {
       const text = fs.readFileSync(file, "utf8");
       expect(text).not.toContain("GAS_WEBAPP_URL");
       expect(text).not.toContain("ADMIN_KEY");
+      expect(text).not.toContain("ADMIN_SESSION_SECRET");
       expect(text).not.toContain("GAS_ADMIN_SECRET");
+      expect(text).not.toContain("mwf_admin_key");
       expect(text).not.toContain("script.google.com");
       expect(text).not.toContain("AKfycb");
       expect(text).not.toContain("Mumbaiwala");
@@ -45,7 +47,9 @@ describe("frontend source and bundle privacy check", () => {
       const text = fs.readFileSync(file, "utf8");
       expect(text).not.toContain("GAS_WEBAPP_URL");
       expect(text).not.toContain("ADMIN_KEY");
+      expect(text).not.toContain("ADMIN_SESSION_SECRET");
       expect(text).not.toContain("GAS_ADMIN_SECRET");
+      expect(text).not.toContain("mwf_admin_key");
       expect(text).not.toContain("script.google.com");
       expect(text).not.toContain("AKfycb");
       expect(text).not.toContain("Mumbaiwala");

@@ -178,43 +178,74 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
     await expect(page.locator("#rsvp button")).toHaveCount(0);
   });
 
-  test("/admin unlocks with passcode, bulk-generates personal links, and toggles Sent state", async ({
+  test("/admin unlocks via HttpOnly login, bulk-generates links, edits details, overrides status, and saves event settings", async ({
     page,
   }) => {
-    const guestRows = [
+    interface Row {
+      code: string;
+      displayName: string;
+      expectedGuests: number;
+      maxParty: number;
+      active: boolean;
+      archived: boolean;
+      notes: string;
+      sent: boolean;
+      sentAt: string | null;
+      status: "yes" | "no" | null;
+      totalGuests: number;
+      respondedAt: string | null;
+      replySource: "guest" | "admin" | null;
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    const guestRows: Row[] = [
       {
         code: "ABC1234567",
         displayName: "Fatema Rampurawala",
+        expectedGuests: 1,
         maxParty: 1,
         active: true,
+        archived: false,
         notes: "",
         sent: false,
-        status: null as "yes" | "no" | null,
+        sentAt: null,
+        status: null,
         totalGuests: 0,
-        updatedAt: "",
+        respondedAt: null,
+        replySource: null,
+        createdAt: "2026-11-29T12:00:00.000+05:30",
+        updatedAt: "2026-11-29T12:00:00.000+05:30",
       },
     ];
+    let authed = false;
+    const configState = { rsvpOpen: true, banner: "", publicCounters: true };
 
     await page.route("**/api/stats", (route) => route.fulfill({ json: BASE_STATS }));
     await page.route("**/api/admin", async (route) => {
-      const key = route.request().headers()["x-admin-key"];
-      if (key !== "test-pin-99") {
-        await route.fulfill({ status: 401, json: { ok: false, error: "Invalid admin passcode." } });
-        return;
-      }
-
       if (route.request().method() === "GET") {
+        if (!authed) {
+          await route.fulfill({ status: 401, json: { ok: false, error: "Invalid admin passcode." } });
+          return;
+        }
+        const activeList = guestRows.filter((g) => !g.archived);
         await route.fulfill({
           json: {
             ok: true,
             guests: guestRows,
             summary: {
-              total: guestRows.length,
-              sent: guestRows.filter((g) => g.sent).length,
-              yes: 0,
-              no: 0,
-              pending: guestRows.length,
+              total: activeList.length,
+              sent: activeList.filter((g) => g.sent).length,
+              yes: activeList.filter((g) => g.status === "yes").length,
+              no: activeList.filter((g) => g.status === "no").length,
+              pending: activeList.filter((g) => !g.status && g.active).length,
+              archived: guestRows.filter((g) => g.archived).length,
+              expectedHeadcount: activeList.reduce((s, g) => s + g.expectedGuests, 0),
+              confirmedHeadcount: activeList
+                .filter((g) => g.status === "yes")
+                .reduce((s, g) => s + g.totalGuests, 0),
             },
+            config: configState,
           },
         });
         return;
@@ -222,10 +253,38 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
 
       const body = JSON.parse(route.request().postData() ?? "{}") as {
         action: string;
+        passcode?: string;
         names?: string[];
         code?: string;
         sent?: boolean;
+        displayName?: string;
+        expectedGuests?: number;
+        notes?: string;
+        status?: "yes" | "no" | "pending";
+        rsvpOpen?: boolean;
+        banner?: string;
       };
+
+      if (body.action === "admin_login") {
+        if (body.passcode !== "test-pin-99") {
+          await route.fulfill({ status: 401, json: { ok: false, error: "Invalid admin passcode." } });
+          return;
+        }
+        authed = true;
+        await route.fulfill({ json: { ok: true } });
+        return;
+      }
+
+      if (body.action === "admin_logout") {
+        authed = false;
+        await route.fulfill({ json: { ok: true } });
+        return;
+      }
+
+      if (!authed) {
+        await route.fulfill({ status: 401, json: { ok: false, error: "Invalid admin passcode." } });
+        return;
+      }
 
       if (body.action === "admin_bulk_add") {
         const added = (body.names ?? []).map((name, i) => {
@@ -233,13 +292,19 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
           guestRows.push({
             code,
             displayName: name,
+            expectedGuests: 1,
             maxParty: 1,
             active: true,
+            archived: false,
             notes: "",
             sent: false,
+            sentAt: null,
             status: null,
             totalGuests: 0,
-            updatedAt: "",
+            respondedAt: null,
+            replySource: null,
+            createdAt: `2026-11-29T12:0${i + 1}:00.000+05:30`,
+            updatedAt: `2026-11-29T12:0${i + 1}:00.000+05:30`,
           });
           return { code, displayName: name };
         });
@@ -247,11 +312,58 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
         return;
       }
 
+      if (body.action === "admin_config") {
+        if (typeof body.rsvpOpen === "boolean") configState.rsvpOpen = body.rsvpOpen;
+        if (typeof body.banner === "string") configState.banner = body.banner;
+        await route.fulfill({ json: { ok: true, config: configState } });
+        return;
+      }
+
+      if (body.action === "admin_history") {
+        await route.fulfill({
+          json: {
+            ok: true,
+            code: body.code,
+            history: [
+              {
+                id: "h1",
+                oldStatus: "pending",
+                newStatus: "yes",
+                totalGuests: 3,
+                actor: "admin",
+                note: "Updated by host",
+                createdAt: "2026-11-29T12:15:00.000+05:30",
+              },
+            ],
+          },
+        });
+        return;
+      }
+
       if (body.action === "admin_update") {
         const row = guestRows.find((g) => g.code === body.code);
-        if (row && typeof body.sent === "boolean") row.sent = body.sent;
+        if (row) {
+          if (typeof body.sent === "boolean") row.sent = body.sent;
+          if (typeof body.displayName === "string") row.displayName = body.displayName;
+          if (typeof body.expectedGuests === "number") {
+            row.expectedGuests = body.expectedGuests;
+            row.maxParty = body.expectedGuests;
+          }
+          if (typeof body.notes === "string") row.notes = body.notes;
+          if (body.status === "yes") {
+            row.status = "yes";
+            row.totalGuests = row.expectedGuests;
+            row.replySource = "admin";
+            row.respondedAt = "2026-11-29T12:15:00.000+05:30";
+          } else if (body.status === "no") {
+            row.status = "no";
+            row.totalGuests = 0;
+            row.replySource = "admin";
+            row.respondedAt = "2026-11-29T12:15:00.000+05:30";
+          }
+        }
         await route.fulfill({
-          json: { ok: true, code: body.code, sent: Boolean(row?.sent), active: true },
+          json: { ok: true, code: body.code, sent: Boolean(row?.sent), active: Boolean(row?.active), guest: row },
         });
       }
     });
@@ -273,5 +385,16 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
 
     await page.getByRole("button", { name: "Mark Sent" }).first().click();
     await expect(page.getByRole("button", { name: "Mark Unsent" }).first()).toBeVisible();
+
+    // Manage drawer: edit headcount + host override
+    await page.getByRole("button", { name: "Manage" }).first().click();
+    await page.getByRole("button", { name: "Mark Yes" }).click();
+    await expect(page.getByText("updated by host")).toBeVisible();
+
+    // Event Settings save
+    await page.getByRole("button", { name: "Edit Settings" }).click();
+    await page.locator("#admin-banner-input").fill("Shuttle available at main gate");
+    await page.getByRole("button", { name: "Save Settings" }).click();
+    await expect(page.getByText("Event settings saved.")).toBeVisible();
   });
 });

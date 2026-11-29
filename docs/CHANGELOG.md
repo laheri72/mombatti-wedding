@@ -1,5 +1,13 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — Milestones D1-2 & D1-3: Full `/admin` Host Console, Session Hardening & Google Sheets Decommission
+
+- **Full `/admin` Feature Parity & Host Tools (`D1-2`):**
+  - Expanded `functions/_lib/db.ts`, `functions/api/admin.ts`, `src/lib/api.ts`, and `src/pages/Admin.tsx` (with `GuestRowCard.tsx`, `EventSettingsPanel.tsx`, and `src/lib/adminCsv.ts`) for inline editing of `displayName`, `expectedGuests` (`1..50`), and private `hostNotes`, manual host RSVP override (`Yes` / `No` / `Pending`), soft `Archive` / `Restore` (plus confirmed permanent delete only on archived entries), sort modes (`Newest`, `Recent Replies`, `Not Sent First`, `A–Z`), IST reply timestamps, live `Event Settings` (`rsvpOpen` toggle + announcement `banner`), Excel-safe UTF-8 CSV export (`Download CSV`), and chronological `rsvp_history` viewer.
+- **Session Hardening & Clean Decommission (`D1-3`):**
+  - Added `functions/_lib/adminAuth.ts` HMAC-SHA256 `HttpOnly; SameSite=Strict; Path=/api/admin` session cookies (`admin_login` / `admin_logout`) with `200ms` failed-login delay, eliminating raw passcode storage in browser `sessionStorage` while retaining `X-Admin-Key` compatibility.
+  - Deleted legacy Google Sheets/Apps Script code (`functions/_lib/gas.ts`, `backend/Code.gs`, `backend/README.md`, `tests/unit/appsScript.test.ts`), expanded `tests/unit/dbApi.test.ts` and `tests/e2e/rsvp.spec.ts`, and tightened `tests/unit/securityBundle.test.ts`.
+
 ## 2026-11-29 — Milestone D1-1: Cloudflare D1 Backend Migration
 
 - Added version-controlled schema migration `migrations/0001_init.sql` (`guests`, `rsvp_history`, `config` tables and covering indexes).

@@ -1,5 +1,14 @@
 import {
+  buildSessionCookieHeader,
+  createSessionToken,
+  isAdminAuthorized,
+  timingSafeEquals,
+} from "../_lib/adminAuth";
+import {
   handleAdminBulkAdd,
+  handleAdminConfig,
+  handleAdminDeleteArchived,
+  handleAdminHistory,
   handleAdminList,
   handleAdminUpdate,
   requireDb,
@@ -7,43 +16,26 @@ import {
   type Env,
 } from "../_lib/db";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": "no-store" } as const;
 
-function timingSafeEquals(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  const len = Math.max(ab.length, bb.length);
-  let diff = ab.length ^ bb.length;
-  for (let i = 0; i < len; i++) {
-    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
-  }
-  return diff === 0;
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function authorize(request: Request, env: Env): Response | null {
-  const expected = (env.ADMIN_KEY ?? "").trim();
-  if (!expected) {
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const auth = await isAdminAuthorized(request, env);
+  if (auth === "unconfigured") {
     return Response.json(
       { ok: false, error: "Admin key is not configured on the server." },
       { status: 503, headers: NO_STORE },
     );
   }
-
-  const provided = (request.headers.get("X-Admin-Key") ?? "").trim();
-  if (!provided || !timingSafeEquals(provided, expected)) {
+  if (auth !== "ok") {
     return Response.json(
       { ok: false, error: "Invalid admin passcode." },
       { status: 401, headers: NO_STORE },
     );
   }
-
-  return null;
-}
-
-export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const denied = authorize(request, env);
-  if (denied) return denied;
 
   const db = requireDb(env);
   if (db instanceof Response) return db;
@@ -59,9 +51,6 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  const denied = authorize(request, env);
-  if (denied) return denied;
-
   let body: unknown;
   try {
     body = await request.json();
@@ -81,10 +70,69 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const rec = body as Record<string, unknown>;
   const action = String(rec.action ?? "");
-  if (action !== "admin_bulk_add" && action !== "admin_update") {
+
+  if (action === "admin_logout") {
     return Response.json(
-      { ok: false, error: "Unsupported admin action." },
-      { status: 400, headers: NO_STORE },
+      { ok: true },
+      {
+        status: 200,
+        headers: {
+          ...NO_STORE,
+          "Set-Cookie": buildSessionCookieHeader(request, "", 0),
+        },
+      },
+    );
+  }
+
+  if (action === "admin_login") {
+    const expected = (env.ADMIN_KEY ?? "").trim();
+    if (!expected) {
+      return Response.json(
+        { ok: false, error: "Admin key is not configured on the server." },
+        { status: 503, headers: NO_STORE },
+      );
+    }
+
+    const passcode = typeof rec.passcode === "string" ? rec.passcode.trim() : "";
+    if (!passcode || !timingSafeEquals(passcode, expected)) {
+      await sleep(200);
+      return Response.json(
+        { ok: false, error: "Invalid admin passcode." },
+        { status: 401, headers: NO_STORE },
+      );
+    }
+
+    const token = await createSessionToken(env);
+    if (!token) {
+      return Response.json(
+        { ok: false, error: "Unable to establish admin session." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    return Response.json(
+      { ok: true },
+      {
+        status: 200,
+        headers: {
+          ...NO_STORE,
+          "Set-Cookie": buildSessionCookieHeader(request, token),
+        },
+      },
+    );
+  }
+
+  const auth = await isAdminAuthorized(request, env);
+  if (auth === "unconfigured") {
+    return Response.json(
+      { ok: false, error: "Admin key is not configured on the server." },
+      { status: 503, headers: NO_STORE },
+    );
+  }
+  if (auth !== "ok") {
+    return Response.json(
+      { ok: false, error: "Invalid admin passcode." },
+      { status: 401, headers: NO_STORE },
     );
   }
 
@@ -109,19 +157,72 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
   }
 
+  if (action === "admin_config") {
+    try {
+      return await handleAdminConfig(db, {
+        rsvpOpen: rec.rsvpOpen,
+        banner: rec.banner,
+        publicCounters: rec.publicCounters,
+      });
+    } catch {
+      return Response.json(
+        { ok: false, error: "Unable to save event settings." },
+        { status: 502, headers: NO_STORE },
+      );
+    }
+  }
+
   const code = String(rec.code ?? "").trim();
-  if (!TOKEN_RE.test(code)) {
+  if (
+    action === "admin_update" ||
+    action === "admin_history" ||
+    action === "admin_delete"
+  ) {
+    if (!TOKEN_RE.test(code)) {
+      return Response.json(
+        { ok: false, error: "Invalid guest token code." },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+  } else {
     return Response.json(
-      { ok: false, error: "Invalid guest token code." },
+      { ok: false, error: "Unsupported admin action." },
       { status: 400, headers: NO_STORE },
     );
+  }
+
+  if (action === "admin_history") {
+    try {
+      return await handleAdminHistory(db, code);
+    } catch {
+      return Response.json(
+        { ok: false, error: "Unable to load reply history." },
+        { status: 502, headers: NO_STORE },
+      );
+    }
+  }
+
+  if (action === "admin_delete") {
+    try {
+      return await handleAdminDeleteArchived(db, code);
+    } catch {
+      return Response.json(
+        { ok: false, error: "Unable to delete guest entry." },
+        { status: 502, headers: NO_STORE },
+      );
+    }
   }
 
   try {
     return await handleAdminUpdate(db, {
       code,
+      displayName: rec.displayName,
+      expectedGuests: rec.expectedGuests,
+      notes: rec.notes,
       sent: rec.sent,
       active: rec.active,
+      archived: rec.archived,
+      status: rec.status,
     });
   } catch {
     return Response.json(
