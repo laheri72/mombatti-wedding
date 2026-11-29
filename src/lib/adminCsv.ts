@@ -42,7 +42,7 @@ export function downloadGuestsCsv(
     "Archived",
     "Reply Source",
     "Responded At (IST)",
-    "Host Notes",
+    "Personal Envelope Note",
   ];
 
   const lines = [headers.map(csvCell).join(",")];

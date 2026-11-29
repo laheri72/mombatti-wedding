@@ -241,7 +241,20 @@ export function EnvelopeIntro({
             >
               {wedding.copy.envelopeCaption}
             </p>
-            <p className="mt-1 text-sm font-semibold tracking-wider uppercase text-[var(--ruby-700)]">
+            {guest?.note ? (
+              <div
+                data-testid="envelope-guest-note"
+                className="mt-3 rounded-md border border-[var(--gold-500)]/65 bg-[var(--parchment-200)]/85 px-3.5 py-2.5 text-center shadow-xs"
+              >
+                <p className="font-display text-[10px] font-semibold tracking-[0.18em] uppercase text-[var(--gold-800)]">
+                  Personal Note
+                </p>
+                <p className="mt-0.5 whitespace-pre-line font-heading text-base leading-snug italic text-[var(--ruby-900)]">
+                  {guest.note}
+                </p>
+              </div>
+            ) : null}
+            <p className={`${guest?.note ? "mt-3" : "mt-1"} text-sm font-semibold tracking-wider uppercase text-[var(--ruby-700)]`}>
               {wedding.copy.envelopeHint}
             </p>
           </button>

@@ -22,6 +22,7 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
 
     await page.route("**/api/stats", (route) => route.fulfill({ json: BASE_STATS }));
     await page.goto("/#rsvp");
+    await expect(page.getByTestId("envelope-guest-note")).toHaveCount(0);
     await page.getByRole("button", { name: "Skip" }).click();
 
     await expect(page.locator("#rsvp")).toContainText(
@@ -50,6 +51,7 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
             maxParty: 1,
             allowedEvents: ["e1", "e2", "e3"],
             currentStatus: null,
+            note: "Warm welcome from Ujjain — see you at Katha!",
           },
         },
       }),
@@ -69,6 +71,9 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
     await page.goto("/?g=VALID_TOK_1");
     await expect(page.locator('[data-section="envelope-intro"]')).toContainText(
       "Ali Bhai & family",
+    );
+    await expect(page.getByTestId("envelope-guest-note")).toContainText(
+      "Warm welcome from Ujjain — see you at Katha!",
     );
     await page.getByRole("button", { name: "Skip" }).click();
 
@@ -340,6 +345,13 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
         return;
       }
 
+      if (body.action === "admin_delete" && body.code) {
+        const idx = guestRows.findIndex((g) => g.code === body.code);
+        if (idx !== -1) guestRows.splice(idx, 1);
+        await route.fulfill({ json: { ok: true, deletedCode: body.code } });
+        return;
+      }
+
       if (body.action === "admin_update") {
         const row = guestRows.find((g) => g.code === body.code);
         if (row) {
@@ -386,10 +398,14 @@ test.describe("1-Tap Token RSVP, Read-Only Bare Card & /admin", () => {
     await page.getByRole("button", { name: "Mark Sent" }).first().click();
     await expect(page.getByRole("button", { name: "Mark Unsent" }).first()).toBeVisible();
 
-    // Manage drawer: edit headcount + host override
+    // Manage drawer: edit headcount + host override + direct delete guest
     await page.getByRole("button", { name: "Manage" }).first().click();
     await page.getByRole("button", { name: "Mark Yes" }).click();
     await expect(page.getByText("updated by host")).toBeVisible();
+
+    await page.getByRole("button", { name: "Delete Guest" }).click();
+    await page.getByRole("button", { name: "Confirm Delete" }).click();
+    await expect(page.getByText("Guest List (2)")).toBeVisible();
 
     // Event Settings save
     await page.getByRole("button", { name: "Edit Settings" }).click();

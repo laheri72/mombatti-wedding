@@ -9,3 +9,7 @@ test-results/
 coverage/
 .DS_Store
 Thumbs.db
+src/assets/card/source/
+ASSETS-README.md
+asset-preview.png
+wedding-assets.zip

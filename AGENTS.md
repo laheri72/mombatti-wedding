@@ -20,7 +20,7 @@ You are the implementation agent for a real family wedding invitation. Read the 
 2. **No invented information:** do not invent event end-times, map coordinates, contact numbers, dress code, accommodation, parking, family relationships, or religious text. Use explicit `TODO` / hidden states until approved.
 3. **Backend path:** browser → same-origin `/api/*` Cloudflare Pages Functions → Cloudflare D1 SQLite (`DB` binding). Do not expose DB bindings or secrets directly to the browser.
 4. **No secrets in Vite variables:** `VITE_*` values are public. `ADMIN_KEY` and Cloudflare D1 bindings (`DB`) belong in Cloudflare Pages Functions environment configuration only.
-5. **Privacy:** never expose phone, email, invite-token lists, expected phone numbers, host notes, or unapproved wishes from public endpoints.
+5. **Privacy:** never expose phone, email, invite-token lists, internal host data, or unapproved wishes from public endpoints (`/`, `/api/stats`). Guest-specific envelope notes are returned exclusively to the bearer of that guest's valid `?g=TOKEN` via `no-store` `/api/guest`.
 6. **Invitation codes:** random, unguessable, server-validated. Enforce active state, allowed event IDs, and maximum party size on the server.
 7. **RSVP counts:** `adults + kids` must be validated as one total against `maxParty`. Do not merely clamp each field independently.
 8. **No fake real-time:** describe the public board as near-live polling. Poll only while the board is visible and the tab is active.

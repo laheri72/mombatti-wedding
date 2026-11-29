@@ -217,14 +217,20 @@ export async function handleGetGuest(db: D1Database, code: string): Promise<Resp
 
   const row = await db
     .prepare(
-      "SELECT code, display_name, expected_guests, max_party, allowed_events, status " +
+      "SELECT code, display_name, expected_guests, max_party, allowed_events, status, host_notes " +
         "FROM guests WHERE code = ? AND archived = 0 AND active = 1",
     )
     .bind(trimmed)
     .first<
       Pick<
         GuestRow,
-        "code" | "display_name" | "expected_guests" | "max_party" | "allowed_events" | "status"
+        | "code"
+        | "display_name"
+        | "expected_guests"
+        | "max_party"
+        | "allowed_events"
+        | "status"
+        | "host_notes"
       >
     >();
 
@@ -234,6 +240,7 @@ export async function handleGetGuest(db: D1Database, code: string): Promise<Resp
 
   const currentStatus =
     row.status === "yes" || row.status === "no" || row.status === "maybe" ? row.status : null;
+  const note = (row.host_notes ?? "").trim();
 
   return Response.json(
     {
@@ -243,6 +250,7 @@ export async function handleGetGuest(db: D1Database, code: string): Promise<Resp
         maxParty: Math.max(1, Number(row.max_party || row.expected_guests || 1)),
         allowedEvents: parseAllowedEvents(row.allowed_events),
         currentStatus,
+        note,
       },
     },
     { status: 200, headers: NO_STORE_HEADERS },
@@ -439,6 +447,40 @@ export async function handleAdminList(db: D1Database): Promise<Response> {
   );
 }
 
+function parseBulkGuestLine(raw: unknown): {
+  displayName: string;
+  expectedGuests: number;
+  notes: string;
+} | null {
+  const parts = String(raw ?? "")
+    .split("|")
+    .map((p) => p.trim().replace(/\s+/g, " "));
+  const name = parts[0] ?? "";
+  if (name.length < 2 || name.length > 120) return null;
+
+  let expectedGuests = 1;
+  let noteParts: string[] = [];
+
+  if (parts.length >= 2 && parts[1] !== undefined) {
+    const second = parts[1];
+    if (/^\d+$/.test(second)) {
+      const n = Number(second);
+      if (Number.isInteger(n) && n >= 1 && n <= 50) {
+        expectedGuests = n;
+      }
+      noteParts = parts.slice(2).filter(Boolean);
+    } else {
+      noteParts = parts.slice(1).filter(Boolean);
+    }
+  }
+
+  return {
+    displayName: name,
+    expectedGuests,
+    notes: noteParts.join(" | ").slice(0, 500),
+  };
+}
+
 export async function handleAdminBulkAdd(
   db: D1Database,
   rawNames: unknown[],
@@ -458,12 +500,12 @@ export async function handleAdminBulkAdd(
   const nowIso = formatNowIstIso();
 
   for (const raw of rawNames) {
-    const cleaned = String(raw ?? "").trim().replace(/\s+/g, " ");
-    if (cleaned.length < 2 || cleaned.length > 120) continue;
+    const entry = parseBulkGuestLine(raw);
+    if (!entry) continue;
 
-    const normalized = normalizeGuestName(cleaned);
+    const normalized = normalizeGuestName(entry.displayName);
     if (existingNames.has(normalized)) {
-      skippedDuplicates.push(cleaned);
+      skippedDuplicates.push(entry.displayName);
       continue;
     }
 
@@ -474,7 +516,7 @@ export async function handleAdminBulkAdd(
 
     existingNames.add(normalized);
     usedCodes.add(code);
-    added.push({ code, displayName: cleaned });
+    added.push({ code, displayName: entry.displayName });
 
     statements.push(
       db
@@ -482,9 +524,18 @@ export async function handleAdminBulkAdd(
           "INSERT INTO guests " +
             "(code, display_name, normalized_name, expected_guests, max_party, allowed_events, " +
             "active, archived, sent, status, total_guests, host_notes, created_at, updated_at) " +
-            "VALUES (?, ?, ?, 1, 1, '[\"e1\",\"e2\",\"e3\"]', 1, 0, 0, 'pending', 0, '', ?, ?)",
+            "VALUES (?, ?, ?, ?, ?, '[\"e1\",\"e2\",\"e3\"]', 1, 0, 0, 'pending', 0, ?, ?, ?)",
         )
-        .bind(code, cleaned, normalized, nowIso, nowIso),
+        .bind(
+          code,
+          entry.displayName,
+          normalized,
+          entry.expectedGuests,
+          entry.expectedGuests,
+          entry.notes,
+          nowIso,
+          nowIso,
+        ),
     );
   }
 
@@ -768,24 +819,17 @@ export async function handleAdminConfig(
   );
 }
 
-export async function handleAdminDeleteArchived(db: D1Database, code: string): Promise<Response> {
+export async function handleAdminDelete(db: D1Database, code: string): Promise<Response> {
   const trimmed = code.trim();
   const row = await db
-    .prepare("SELECT code, archived FROM guests WHERE code = ?")
+    .prepare("SELECT code FROM guests WHERE code = ?")
     .bind(trimmed)
-    .first<Pick<GuestRow, "code" | "archived">>();
+    .first<Pick<GuestRow, "code">>();
 
   if (!row) {
     return Response.json(
       { ok: false, error: "Guest invitation link not found." },
       { status: 404, headers: NO_STORE_HEADERS },
-    );
-  }
-
-  if (row.archived !== 1) {
-    return Response.json(
-      { ok: false, error: "Archive this guest first before deleting permanently." },
-      { status: 400, headers: NO_STORE_HEADERS },
     );
   }
 

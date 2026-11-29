@@ -7,7 +7,7 @@ import { wedding } from "../data/wedding";
 import { downloadGuestsCsv } from "../lib/adminCsv";
 import {
   adminBulkAddGuests,
-  adminDeleteArchivedGuest,
+  adminDeleteGuest,
   adminLogin,
   adminLogout,
   adminSaveConfig,
@@ -157,10 +157,10 @@ export default function Admin() {
     }
   }
 
-  async function handleDeleteArchived(guest: AdminGuestRecord) {
+  async function handleDeleteGuest(guest: AdminGuestRecord) {
     setUpdatingCode(guest.code);
     try {
-      await adminDeleteArchivedGuest(guest.code);
+      await adminDeleteGuest(guest.code);
       await loadList(false);
     } finally {
       setUpdatingCode(null);
@@ -202,6 +202,11 @@ export default function Admin() {
     ].join("\n");
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
   }
+
+  const notSentCount = useMemo(
+    () => guests.filter((g) => !g.archived && g.active && !g.sent).length,
+    [guests],
+  );
 
   const filteredGuests = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -322,14 +327,15 @@ export default function Admin() {
             {/* Summary */}
             <section aria-label="Summary counts" className="grid grid-cols-2 gap-3 sm:grid-cols-6">
               {[
-                { label: "Total Invited", value: summary.total },
-                { label: "Sent", value: summary.sent },
-                { label: "Yes", value: summary.yes },
-                { label: "No", value: summary.no },
-                { label: "Pending", value: summary.pending },
+                { label: "Total Invited", value: summary.total, sub: "" },
+                { label: "Sent", value: summary.sent, sub: "" },
+                { label: "Yes", value: summary.yes, sub: "" },
+                { label: "No", value: summary.no, sub: "" },
+                { label: "Pending", value: summary.pending, sub: "" },
                 {
                   label: "Confirmed Seats",
                   value: summary.confirmedHeadcount ?? summary.yes,
+                  sub: `of ${summary.expectedHeadcount ?? summary.total} expected`,
                 },
               ].map((stat) => (
                 <div
@@ -342,6 +348,9 @@ export default function Admin() {
                   <p className="text-[11px] font-semibold tracking-wider uppercase text-[var(--muted-ink)]">
                     {stat.label}
                   </p>
+                  {stat.sub ? (
+                    <p className="mt-0.5 text-[10px] text-[var(--muted-ink)]">{stat.sub}</p>
+                  ) : null}
                 </div>
               ))}
             </section>
@@ -361,9 +370,9 @@ export default function Admin() {
                 Paste Guest Names
               </h2>
               <p className="mt-1 text-sm text-[var(--muted-ink)]">
-                One guest or family per line. Each line gets its own personal{" "}
-                <code className="font-mono">?g=</code> link. Send each link 1-on-1 in WhatsApp (do
-                not paste a personal link into a group).
+                One guest or family per line (optional:{" "}
+                <code className="font-mono text-xs">Name | Seats | Personal envelope note</code>).
+                Send each <code className="font-mono">?g=</code> link 1-on-1 in WhatsApp.
               </p>
               <form onSubmit={handleBulkAdd} className="mt-3 space-y-3">
                 <textarea
@@ -372,7 +381,9 @@ export default function Admin() {
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
                   className="w-full rounded-md border border-[var(--gold-600)] bg-white p-3 text-base"
-                  placeholder={"Ali Bhai & family\nMustafa Bhai Rampurawala\nHatim Bhai"}
+                  placeholder={
+                    "Ali Bhai & family | 4 | Warm welcome from Ujjain!\nMustafa Bhai Rampurawala | 2\nHatim Bhai"
+                  }
                 />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button type="submit" variant="primary" disabled={adding}>
@@ -429,11 +440,11 @@ export default function Admin() {
               <div className="flex flex-wrap gap-2">
                 {(
                   [
-                    { id: "all", label: "All" },
-                    { id: "not-sent", label: "Not Sent" },
-                    { id: "pending", label: "Pending Reply" },
-                    { id: "yes", label: "Yes" },
-                    { id: "no", label: "No" },
+                    { id: "all", label: `All (${summary.total})` },
+                    { id: "not-sent", label: `Not Sent (${notSentCount})` },
+                    { id: "pending", label: `Pending (${summary.pending})` },
+                    { id: "yes", label: `Yes (${summary.yes})` },
+                    { id: "no", label: `No (${summary.no})` },
                     { id: "archived", label: `Archived (${summary.archived ?? 0})` },
                   ] as const
                 ).map((tab) => (
@@ -468,7 +479,7 @@ export default function Admin() {
                       updating={updatingCode === g.code}
                       onCopyLink={() => void handleCopyLink(g)}
                       onUpdate={(patch) => handleUpdateGuest(g, patch)}
-                      onDeletePermanent={() => handleDeleteArchived(g)}
+                      onDeletePermanent={() => handleDeleteGuest(g)}
                     />
                   ))}
                 </ul>

@@ -1,5 +1,11 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — Host Polish: Direct Guest Delete, Guest-Only Envelope Note & `.gitignore` Source Cleanup
+
+- Added direct permanent **Delete Guest** (two-tap confirmation) inside `/admin` **Manage** drawer for any accidentally created row (updating `handleAdminDelete` in `functions/_lib/db.ts` and `functions/api/admin.ts`).
+- Surfaced per-guest personal note (`guest.note` from `/api/guest?code=TOKEN`, `Cache-Control: no-store`, never exposed on `/api/stats` or without matching active token) directly inside the sealed `EnvelopeIntro` card (`data-testid="envelope-guest-note"`), and clarified its label in `/admin` (`Personal Envelope Note`).
+- Added host quality-of-life polish in `/admin`: optional `Name | Seats | Personal Note` shorthand in bulk paste, counts on every filter pill, `Confirmed Seats` expected-headcount subtext, `Sent` IST timestamps, inline save feedback, and added untracked `src/assets/card/source/` raw design files to `.gitignore`.
+
 ## 2026-11-29 — Milestones D1-2 & D1-3: Full `/admin` Host Console, Session Hardening & Google Sheets Decommission
 
 - **Full `/admin` Feature Parity & Host Tools (`D1-2`):**

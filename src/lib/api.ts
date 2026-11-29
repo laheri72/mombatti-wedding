@@ -35,6 +35,7 @@ export interface GuestInfo {
   readonly maxParty: number;
   readonly allowedEvents: readonly EventId[];
   readonly currentStatus?: "yes" | "maybe" | "no" | null;
+  readonly note?: string;
 }
 
 export interface RsvpPayload {
@@ -388,11 +389,11 @@ export async function adminSaveConfig(payload: {
   );
 }
 
-export async function adminDeleteArchivedGuest(
+export async function adminDeleteGuest(
   code: string,
 ): Promise<{ ok: true; deletedCode: string }> {
   return adminPost<{ ok: true; deletedCode: string }>(
     { action: "admin_delete", code },
-    "Unable to delete archived guest.",
+    "Unable to delete guest.",
   );
 }

@@ -7,7 +7,7 @@ import {
 import {
   handleAdminBulkAdd,
   handleAdminConfig,
-  handleAdminDeleteArchived,
+  handleAdminDelete,
   handleAdminHistory,
   handleAdminList,
   handleAdminUpdate,
@@ -204,7 +204,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   if (action === "admin_delete") {
     try {
-      return await handleAdminDeleteArchived(db, code);
+      return await handleAdminDelete(db, code);
     } catch {
       return Response.json(
         { ok: false, error: "Unable to delete guest entry." },

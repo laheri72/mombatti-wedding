@@ -117,9 +117,21 @@ export function createMockD1() {
     }
 
     if (q.startsWith("INSERT INTO guests")) {
-      const [code, displayName, normalizedName, createdAt, updatedAt] = bindings as [
+      const [
+        code,
+        displayName,
+        normalizedName,
+        expectedGuests,
+        maxParty,
+        hostNotes,
+        createdAt,
+        updatedAt,
+      ] = bindings as [
         string,
         string,
+        string,
+        number,
+        number,
         string,
         string,
         string,
@@ -128,8 +140,8 @@ export function createMockD1() {
         code,
         display_name: displayName,
         normalized_name: normalizedName,
-        expected_guests: 1,
-        max_party: 1,
+        expected_guests: expectedGuests,
+        max_party: maxParty,
         allowed_events: '["e1","e2","e3"]',
         active: 1,
         archived: 0,
@@ -139,7 +151,7 @@ export function createMockD1() {
         total_guests: 0,
         responded_at: null,
         reply_source: null,
-        host_notes: "",
+        host_notes: hostNotes,
         last_submission_id: null,
         created_at: createdAt,
         updated_at: updatedAt,
@@ -523,11 +535,29 @@ describe("Cloudflare D1 /api/* Pages Functions (D1-1, D1-2 & D1-3)", () => {
       confirmedHeadcount: 4,
     });
 
-    // Stats reflect 4 confirmed seats
+    // Direct guest lookup returns note ONLY for matching active token; stats never leaks notes
+    const guestWithNote = await onGetGuest(
+      makeContext(new Request(`https://example.pages.dev/api/guest?code=${aliCode}`), env),
+    );
+    expect(await guestWithNote.json()).toMatchObject({
+      ok: true,
+      guest: {
+        displayName: "Ali Bhai (Surat)",
+        note: "Arriving 13 Jan morning",
+      },
+    });
+    const wrongGuest = await onGetGuest(
+      makeContext(new Request("https://example.pages.dev/api/guest?code=OTHERTOK99"), env),
+    );
+    expect(await wrongGuest.json()).toEqual({ ok: true, guest: null });
+
+    // Stats reflect 4 confirmed seats and never include guest notes
     const statsRes = await onGetStats(
       makeContext(new Request("https://example.pages.dev/api/stats"), env),
     );
-    const statsJson = (await statsRes.json()) as {
+    const statsText = await statsRes.text();
+    expect(statsText).not.toContain("Arriving 13 Jan morning");
+    const statsJson = JSON.parse(statsText) as {
       counters: { householdsYes: number; guestsYes: number };
     };
     expect(statsJson.counters).toMatchObject({ householdsYes: 1, guestsYes: 4 });
@@ -589,20 +619,7 @@ describe("Cloudflare D1 /api/* Pages Functions (D1-1, D1-2 & D1-3)", () => {
       config: { rsvpOpen: false, banner: "Parking at Gate 2", publicCounters: true },
     });
 
-    // Cannot delete non-archived guest
-    const deleteBlocked = await onPostAdmin(
-      makeContext(
-        new Request("https://example.pages.dev/api/admin", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: cookieHeader },
-          body: JSON.stringify({ action: "admin_delete", code: aliCode }),
-        }),
-        env,
-      ),
-    );
-    expect(deleteBlocked.status).toBe(400);
-
-    // Archive hides guest from public lookup, then permits permanent delete
+    // Archive hides guest from public lookup
     await onPostAdmin(
       makeContext(
         new Request("https://example.pages.dev/api/admin", {
@@ -618,7 +635,8 @@ describe("Cloudflare D1 /api/* Pages Functions (D1-1, D1-2 & D1-3)", () => {
     );
     expect(await hiddenGuest.json()).toEqual({ ok: true, guest: null });
 
-    const deletedOk = await onPostAdmin(
+    // Direct permanent delete works on archived AND non-archived accidental rows
+    const deletedArchivedOk = await onPostAdmin(
       makeContext(
         new Request("https://example.pages.dev/api/admin", {
           method: "POST",
@@ -628,7 +646,20 @@ describe("Cloudflare D1 /api/* Pages Functions (D1-1, D1-2 & D1-3)", () => {
         env,
       ),
     );
-    expect(deletedOk.status).toBe(200);
+    expect(deletedArchivedOk.status).toBe(200);
+
+    const hatimCode = addJson.added[1]!.code;
+    const directDeleteActive = await onPostAdmin(
+      makeContext(
+        new Request("https://example.pages.dev/api/admin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+          body: JSON.stringify({ action: "admin_delete", code: hatimCode }),
+        }),
+        env,
+      ),
+    );
+    expect(directDeleteActive.status).toBe(200);
 
     // Logout expires cookie
     const logoutRes = await onPostAdmin(
