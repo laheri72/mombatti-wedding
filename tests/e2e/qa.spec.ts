@@ -81,7 +81,6 @@ test.describe("M7 Accessibility & Hardening QA", () => {
       '#top a[href="#programme"]',
       '#top a[href="#venue"]',
       '#top a[href="#rsvp"]',
-      "#venue a",
       "#rsvp button",
     ]) {
       const box = await page.locator(selector).first().boundingBox();

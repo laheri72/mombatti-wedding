@@ -128,10 +128,6 @@ export function Invitation({ motionTier }: InvitationProps) {
             />
           </MaskWipeReveal>
         </div>
-
-        <p className="mx-auto mt-8 max-w-lg border-t border-[var(--gold-500)]/50 pt-4 text-center text-base font-medium text-[var(--ruby-800)]">
-          {wedding.nikahWording}
-        </p>
       </MotionFrame>
     </section>
   );

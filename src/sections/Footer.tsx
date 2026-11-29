@@ -1,36 +1,7 @@
-import { useState } from "react";
 import fmMonogramSrc from "../assets/card/web/calligraphy/fm-monogram.webp";
-import { Button } from "../components/Button";
 import { wedding } from "../data/wedding";
 
 export function Footer() {
-  const [copied, setCopied] = useState(false);
-
-  async function handleShareInvitation() {
-    const url = typeof window !== "undefined" ? window.location.href : "";
-    const text = `${wedding.groomMessage.join("\n\n")}\n\n${url}`.trim();
-
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: wedding.copy.shareTitle,
-          text: wedding.groomMessage.join("\n\n"),
-          url,
-        });
-        return;
-      } catch {
-        // Fall through to WhatsApp share
-      }
-    }
-
-    if (typeof window !== "undefined") {
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3000);
-    }
-  }
-
   return (
     <footer
       id="end"
@@ -53,9 +24,6 @@ export function Footer() {
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <Button variant="ghost-light" onClick={handleShareInvitation}>
-            {copied ? "Opening WhatsApp…" : "Share this invitation"}
-          </Button>
           {wedding.hostWhatsApp ? (
             <a
               href={`https://wa.me/${wedding.hostWhatsApp.digits}`}

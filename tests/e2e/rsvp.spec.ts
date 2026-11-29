@@ -266,7 +266,7 @@ test.describe("M5 RSVP and LiveBoard", () => {
     await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.locator("#rsvp")).toContainText("RSVPs are currently closed.");
     await expect(page.locator("#rsvp-name")).toHaveCount(0);
-    await expect(page.locator("#wishes")).toContainText("Mubarak to both families!");
-    await expect(page.locator("#wishes")).not.toContainText("9876543210");
+    await expect(page.locator("#wishes")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("9876543210");
   });
 });

@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Button, LinkButton } from "../components/Button";
 import { Flourish } from "../components/Flourish";
 import { Gem } from "../components/Gem";
 import { MotionFrame } from "../components/MotionFrame";
@@ -11,36 +9,6 @@ interface VenueProps {
 }
 
 export function Venue({ motionTier }: VenueProps) {
-  const [copied, setCopied] = useState(false);
-  const mapsHref = wedding.venue.mapsUrl ?? wedding.venue.mapsSearchUrl;
-
-  async function handleShareLocation() {
-    const shareData = {
-      title: `${wedding.venue.name}, ${wedding.venue.city}`,
-      text: `${wedding.copy.heroTitle} — ${wedding.venue.name}, ${wedding.venue.city}`,
-      url: mapsHref,
-    };
-
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch {
-        // Fallback to clipboard if user cancels or platform rejects
-      }
-    }
-
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(mapsHref);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 3000);
-      } catch {
-        // Clipboard blocked; Maps link remains directly usable
-      }
-    }
-  }
-
   return (
     <section
       id="venue"
@@ -75,17 +43,8 @@ export function Venue({ motionTier }: VenueProps) {
           <p className="mt-1 text-sm text-[var(--gold-100)]">{wedding.venue.entranceNote}</p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <LinkButton href={mapsHref} target="_blank" rel="noopener noreferrer" variant="secondary">
-            Open in Maps
-          </LinkButton>
-          <Button variant="ghost-light" onClick={handleShareLocation}>
-            {copied ? "Location link copied" : "Share location"}
-          </Button>
-        </div>
-
         {wedding.venue.mapsEmbedUrl ? (
-          <div className="mt-7 overflow-hidden rounded-lg border border-[var(--gold-500)]/60 bg-[var(--ruby-950)] shadow-lg">
+          <div className="mt-6 overflow-hidden rounded-lg border border-[var(--gold-500)]/60 bg-[var(--ruby-950)] shadow-lg">
             <iframe
               src={wedding.venue.mapsEmbedUrl}
               title={`Map for ${wedding.venue.name}, ${wedding.venue.city}`}

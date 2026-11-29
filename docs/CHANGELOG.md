@@ -1,5 +1,13 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — Content & Action Streamlining
+
+- Removed `StickyNav` top bar, `GroomMessage` ("Personal Note"), and `LiveBoard` ("Blessings & Attendance") sections from `App.tsx`, keeping a ruby hairline transition between `Hero` and `Invitation` while retaining `useWeddingStats` config sync for `RSVP`.
+- Removed redundant English Nikah text from `Invitation.tsx` (already presented in Lisan al-Dawat inside `03-names-parentage-block.webp`).
+- Simplified `Programme.tsx` and `EventCard.tsx`: removed the timezone/end-time notice, changed `"Add all 3 functions to calendar (.ics)"` to `"Add to calendar"` downloading only the main 14 January 2027 event (`Darees & Walima`), and kept only the single `"Add to Google Calendar"` button per card.
+- Removed `"Open in Maps"` / `"Share location"` buttons from `Venue.tsx` (relying on the embedded Google Maps viewer) and removed `"Share this invitation"` from `Footer.tsx`.
+- Updated E2E specs (`smoke.spec.ts`, `qa.spec.ts`, `timezones.spec.ts`, `rsvp.spec.ts`).
+
 ## 2026-11-29 — M9 Polish Fixes, Transparent Assets & Scroll Choreography
 
 - Extracted `wedding-assets.zip` into `src/assets/card/` and replaced all cropped/rectangular image placeholders and boxed containers with transparent calligraphy, cutouts, and ornaments (`bismillah-gold.webp`, `cartouche-cover.webp`, `spray-tl/tr/bl/br.webp`, `01..05` invitation-text blocks, `frame-details-gold.webp`, `mohammed.webp`, `fatema.webp`, `shaadi.webp`, `flourish-gold.webp`, and `fm-monogram.webp`), removing obsolete files under `src/assets/calligraphy`, `src/assets/ornaments`, and `src/components/Cartouche.tsx`.

@@ -44,16 +44,16 @@ test("countdown ticks and calendar downloads omit DTEND while Google Cal uses 1h
   await page.clock.runFor(2000);
   await expect(countdownRegion).toContainText("Happening today — 12:30 PM IST");
 
-  // Combined 3-event .ics download
+  // Main-event (14 Jan) .ics download
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Add all 3 functions to calendar (.ics)" }).click(),
+    page.getByRole("button", { name: "Add to calendar" }).click(),
   ]);
   const downloadPath = await download.path();
   expect(downloadPath).toBeTruthy();
   const icsContent = fs.readFileSync(downloadPath!, "utf8");
-  expect(icsContent).toContain("DTSTART:20270113T043000Z");
-  expect(icsContent).toContain("DTSTART:20270113T140000Z");
+  expect(icsContent).not.toContain("DTSTART:20270113T043000Z");
+  expect(icsContent).not.toContain("DTSTART:20270113T140000Z");
   expect(icsContent).toContain("DTSTART:20270114T070000Z");
   expect(icsContent).not.toContain("DTEND");
 

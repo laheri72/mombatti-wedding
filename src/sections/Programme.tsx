@@ -5,7 +5,7 @@ import { Flourish } from "../components/Flourish";
 import { MotionFrame, TimelineSvgDraw } from "../components/MotionFrame";
 import { SceneCardLayer } from "../components/SceneCardLayer";
 import { wedding } from "../data/wedding";
-import { buildAllEventsIcs, downloadIcsFile } from "../lib/calendar";
+import { buildEventIcs, downloadIcsFile } from "../lib/calendar";
 import type { MotionTier } from "../lib/motionTier";
 
 interface ProgrammeProps {
@@ -13,10 +13,14 @@ interface ProgrammeProps {
 }
 
 export function Programme({ motionTier }: ProgrammeProps) {
-  function handleDownloadAll() {
+  function handleDownloadMainEvent() {
+    const mainEvent =
+      wedding.events.find((e) => e.id === wedding.mainEventId) ??
+      wedding.events[wedding.events.length - 1];
+    if (!mainEvent) return;
     const siteUrl = typeof window !== "undefined" ? window.location.origin : undefined;
-    const ics = buildAllEventsIcs({ siteUrl });
-    downloadIcsFile("mohammed-weds-fatema-programme.ics", ics);
+    const ics = buildEventIcs(mainEvent, { siteUrl });
+    downloadIcsFile("mohammed-weds-fatema-shaadi.ics", ics);
   }
 
   return (
@@ -36,13 +40,9 @@ export function Programme({ motionTier }: ProgrammeProps) {
             {wedding.copy.programmeTitle}
           </h2>
           <Flourish className="mt-1" />
-          <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--muted-ink)]">
-            All times shown in IST (Asia/Kolkata). End times are not specified; your calendar app
-            may assign a default duration.
-          </p>
           <div className="mt-4 flex justify-center">
-            <Button variant="secondary" onClick={handleDownloadAll}>
-              Add all 3 functions to calendar (.ics)
+            <Button variant="secondary" onClick={handleDownloadMainEvent}>
+              Add to calendar
             </Button>
           </div>
         </div>

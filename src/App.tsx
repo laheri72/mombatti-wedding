@@ -2,19 +2,16 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { LazyMotion, domAnimation } from "motion/react";
 import { GoldDustCanvas } from "./components/GoldDustCanvas";
 import { ScrollProgressThread } from "./components/MotionFrame";
-import { StickyNav } from "./components/StickyNav";
 import { wedding } from "./data/wedding";
 import { detectMotionTier, subscribeMotionTier, type MotionTier } from "./lib/motionTier";
 import { useWeddingStats } from "./lib/statsStore";
+import { Couple } from "./sections/Couple";
 import { EnvelopeIntro } from "./sections/EnvelopeIntro";
+import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
 import { Invitation } from "./sections/Invitation";
-import { GroomMessage } from "./sections/GroomMessage";
-import { Couple } from "./sections/Couple";
 import { Programme } from "./sections/Programme";
 import { Venue } from "./sections/Venue";
-import { LiveBoard } from "./sections/LiveBoard";
-import { Footer } from "./sections/Footer";
 
 const RSVP = lazy(() => import("./sections/RSVP"));
 
@@ -40,10 +37,9 @@ export function App() {
   const [introDismissed, setIntroDismissed] = useState<boolean>(() =>
     readIntroAlreadyOpened(detectMotionTier()),
   );
-  const [boardInView, setBoardInView] = useState(false);
   const [mountRsvp, setMountRsvp] = useState<boolean>(() => hasTokenOrRsvpHash());
   const rsvpSentinelRef = useRef<HTMLDivElement | null>(null);
-  const { stats, refresh } = useWeddingStats(boardInView);
+  const { stats, refresh } = useWeddingStats(false);
 
   useEffect(() => subscribeMotionTier(setMotionTier), []);
 
@@ -85,10 +81,6 @@ export function App() {
     };
   }, [mountRsvp]);
 
-  const handleBoardVisibility = useCallback((visible: boolean) => {
-    setBoardInView(visible);
-  }, []);
-
   const handleIntroDismissed = useCallback(() => {
     setIntroDismissed(true);
   }, []);
@@ -107,10 +99,12 @@ export function App() {
             {stats.config.banner}
           </div>
         ) : null}
-        <StickyNav />
         <main className="relative z-10">
           <Hero motionTier={motionTier} />
-          <GroomMessage motionTier={motionTier} />
+          <div
+            aria-hidden="true"
+            className="h-1.5 border-y border-[var(--gold-500)]/50 bg-[var(--ruby-scene)]"
+          />
           <Invitation motionTier={motionTier} />
           <Couple motionTier={motionTier} />
           <Programme motionTier={motionTier} />
@@ -156,12 +150,9 @@ export function App() {
               </section>
             )}
           </div>
-          <LiveBoard stats={stats} onVisibilityChange={handleBoardVisibility} />
         </main>
         <Footer />
       </div>
     </LazyMotion>
   );
 }
-
-export default App;

@@ -57,12 +57,12 @@ test.describe("M3 static invitation", () => {
     await expect(page.locator("#programme")).toContainText("Darees & Walima");
     await expect(page.locator("#programme")).toContainText("Shaadi");
     await expect(page.locator("#venue")).toContainText("Mazaar e Najmi, Ujjain");
-    await expect(page.locator('#venue a[href*="maps.app.goo.gl"]')).toBeVisible();
     await expect(page.locator("#venue iframe")).toHaveAttribute(
       "src",
       /https:\/\/www\.google\.com\/maps\/embed/,
     );
-    await expect(page.locator("#message")).toContainText("Assalamo Alaikum Ya Habibi!");
+    await expect(page.locator("#message")).toHaveCount(0);
+    await expect(page.locator("#wishes")).toHaveCount(0);
 
     // Scroll each image into view so lazy-loaded below-the-fold images finish loading
     const imgs = page.locator("img");
