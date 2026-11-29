@@ -3,6 +3,10 @@ import { callGas, TOKEN_RE, type Env } from "../../functions/_lib/gas";
 import { onRequestGet as onGetStats } from "../../functions/api/stats";
 import { onRequestGet as onGetGuest } from "../../functions/api/guest";
 import { onRequestPost as onPostRsvp } from "../../functions/api/rsvp";
+import {
+  onRequestGet as onGetAdmin,
+  onRequestPost as onPostAdmin,
+} from "../../functions/api/admin";
 
 function makeContext<E = Env>(request: Request, env: E) {
   return {
@@ -191,6 +195,68 @@ describe("callGas & /api/* Pages Functions", () => {
     expect((init.headers as Record<string, string>)["Content-Type"]).toBe("text/plain;charset=UTF-8");
     expect(okRes.status).toBe(200);
     expect(okRes.headers.get("Cache-Control")).toBe("no-store");
+    vi.unstubAllGlobals();
+  });
+
+  it("/api/admin enforces ADMIN_KEY (503 when unconfigured, 401 on mismatch) and forwards valid bulk_add/list requests", async () => {
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ ok: true, guests: [], summary: { total: 0 } }), { status: 200 }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const noKeyRes = await onGetAdmin(
+      makeContext(new Request("https://example.pages.dev/api/admin"), {
+        GAS_WEBAPP_URL: "https://script.google.com/macros/s/test/exec",
+      }),
+    );
+    expect(noKeyRes.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const env = {
+      GAS_WEBAPP_URL: "https://script.google.com/macros/s/test/exec",
+      ADMIN_KEY: "secret-family-pin",
+    };
+
+    const badKeyRes = await onGetAdmin(
+      makeContext(
+        new Request("https://example.pages.dev/api/admin", {
+          headers: { "X-Admin-Key": "wrong-pin" },
+        }),
+        env,
+      ),
+    );
+    expect(badKeyRes.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const listRes = await onGetAdmin(
+      makeContext(
+        new Request("https://example.pages.dev/api/admin", {
+          headers: { "X-Admin-Key": "secret-family-pin" },
+        }),
+        env,
+      ),
+    );
+    expect(listRes.status).toBe(200);
+    expect(listRes.headers.get("Cache-Control")).toBe("no-store");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const addRes = await onPostAdmin(
+      makeContext(
+        new Request("https://example.pages.dev/api/admin", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Key": "secret-family-pin",
+          },
+          body: JSON.stringify({ action: "admin_bulk_add", names: ["Ali Bhai & family"] }),
+        }),
+        env,
+      ),
+    );
+    expect(addRes.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
   });
 });

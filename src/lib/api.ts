@@ -34,23 +34,19 @@ export interface GuestInfo {
   readonly displayName: string;
   readonly maxParty: number;
   readonly allowedEvents: readonly EventId[];
+  readonly currentStatus?: "yes" | "maybe" | "no" | null;
 }
 
 export interface RsvpPayload {
   readonly inviteCode: string;
-  readonly name: string;
-  readonly phone: string;
-  readonly countryCode: string;
-  readonly status: "yes" | "maybe" | "no";
-  readonly events: Record<EventId, boolean>;
-  readonly adults: number;
-  readonly kids: number;
-  readonly partyNames: string;
-  readonly city: string;
-  readonly arrival: string;
-  readonly message: string;
-  readonly showOnWall: boolean;
-  readonly consent: boolean;
+  readonly status: "yes" | "no";
+  readonly name?: string;
+  readonly phone?: string;
+  readonly countryCode?: string;
+  readonly events?: Record<EventId, boolean>;
+  readonly adults?: number;
+  readonly kids?: number;
+  readonly consent?: boolean;
   readonly website: string;
   readonly elapsedMs: number;
   readonly submissionId: string;
@@ -62,6 +58,38 @@ export interface RsvpSuccessResponse {
   readonly rsvpId: string;
   readonly mode: "created" | "updated";
   readonly deduplicated?: boolean;
+}
+
+export interface AdminGuestRecord {
+  readonly code: string;
+  readonly displayName: string;
+  readonly maxParty: number;
+  readonly active: boolean;
+  readonly notes: string;
+  readonly sent: boolean;
+  readonly status: "yes" | "maybe" | "no" | null;
+  readonly totalGuests: number;
+  readonly updatedAt: string;
+}
+
+export interface AdminSummary {
+  readonly total: number;
+  readonly sent: number;
+  readonly yes: number;
+  readonly no: number;
+  readonly pending: number;
+}
+
+export interface AdminListResponse {
+  readonly ok: true;
+  readonly guests: readonly AdminGuestRecord[];
+  readonly summary: AdminSummary;
+}
+
+export interface AdminBulkAddResponse {
+  readonly ok: true;
+  readonly added: readonly { readonly code: string; readonly displayName: string }[];
+  readonly skippedDuplicates: readonly string[];
 }
 
 export interface ApiErrorResponse {
@@ -79,6 +107,13 @@ export class ApiRequestError extends Error {
     this.retryable = retryable;
     this.status = status;
   }
+}
+
+export function generateSubmissionId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 async function fetchJsonWithTimeout(
@@ -194,9 +229,8 @@ export async function submitRsvp(payload: RsvpPayload): Promise<RsvpSuccessRespo
 
     const record = data as Partial<RsvpSuccessResponse> & Partial<ApiErrorResponse>;
     if (record.ok !== true) {
-      // Application-level validation / token / closed rejections are NOT retryable.
       throw new ApiRequestError(
-        record.error || "Please check your response and try again.",
+        record.error || "Please try again.",
         false,
         status,
       );
@@ -208,12 +242,92 @@ export async function submitRsvp(payload: RsvpPayload): Promise<RsvpSuccessRespo
   try {
     return await sendOnce();
   } catch (err) {
-    // Retry once automatically ONLY for transient network/5xx/timeout errors,
-    // reusing the exact same payload.submissionId for idempotency.
     if (err instanceof ApiRequestError && err.retryable) {
       await new Promise((resolve) => window.setTimeout(resolve, 750));
       return await sendOnce();
     }
     throw err;
   }
+}
+
+export async function fetchAdminGuests(adminKey: string): Promise<AdminListResponse> {
+  const { status, data } = await fetchJsonWithTimeout(
+    "/api/admin",
+    {
+      method: "GET",
+      headers: { Accept: "application/json", "X-Admin-Key": adminKey },
+    },
+    15_000,
+  );
+
+  if (!data || typeof data !== "object") {
+    throw new ApiRequestError("Unable to load guest list.", status >= 500, status);
+  }
+  const record = data as Partial<AdminListResponse> & Partial<ApiErrorResponse>;
+  if (status >= 400 || record.ok !== true) {
+    throw new ApiRequestError(
+      record.error || "Unable to authorize admin access.",
+      status >= 500,
+      status,
+    );
+  }
+  return record as AdminListResponse;
+}
+
+export async function adminBulkAddGuests(
+  adminKey: string,
+  names: string[],
+): Promise<AdminBulkAddResponse> {
+  const { status, data } = await fetchJsonWithTimeout(
+    "/api/admin",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Key": adminKey,
+      },
+      body: JSON.stringify({ action: "admin_bulk_add", names }),
+    },
+    20_000,
+  );
+
+  if (!data || typeof data !== "object") {
+    throw new ApiRequestError("Unable to create invite links.", status >= 500, status);
+  }
+  const record = data as Partial<AdminBulkAddResponse> & Partial<ApiErrorResponse>;
+  if (status >= 400 || record.ok !== true) {
+    throw new ApiRequestError(
+      record.error || "Unable to add guests.",
+      status >= 500,
+      status,
+    );
+  }
+  return record as AdminBulkAddResponse;
+}
+
+export async function adminUpdateGuest(
+  adminKey: string,
+  payload: { code: string; sent?: boolean; active?: boolean },
+): Promise<{ ok: true; code: string; sent: boolean; active: boolean }> {
+  const { status, data } = await fetchJsonWithTimeout(
+    "/api/admin",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Key": adminKey,
+      },
+      body: JSON.stringify({ action: "admin_update", ...payload }),
+    },
+    15_000,
+  );
+
+  if (!data || typeof data !== "object") {
+    throw new ApiRequestError("Unable to update guest status.", status >= 500, status);
+  }
+  const record = data as { ok?: boolean; error?: string; code?: string; sent?: boolean; active?: boolean };
+  if (status >= 400 || record.ok !== true) {
+    throw new ApiRequestError(record.error || "Unable to update guest.", status >= 500, status);
+  }
+  return record as { ok: true; code: string; sent: boolean; active: boolean };
 }

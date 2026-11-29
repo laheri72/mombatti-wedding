@@ -26,13 +26,15 @@ describe("frontend source and bundle privacy check", () => {
     for (const file of files) {
       const text = fs.readFileSync(file, "utf8");
       expect(text).not.toContain("GAS_WEBAPP_URL");
+      expect(text).not.toContain("ADMIN_KEY");
+      expect(text).not.toContain("GAS_ADMIN_SECRET");
       expect(text).not.toContain("script.google.com");
       expect(text).not.toContain("AKfycb");
       expect(text).not.toContain("Mumbaiwala");
     }
   });
 
-  it("contains no GAS_WEBAPP_URL, Apps Script /exec URL, or unapproved Mumbaiwala spelling in built dist/ (when built)", () => {
+  it("contains no GAS_WEBAPP_URL, Apps Script /exec URL, admin secrets, or unapproved Mumbaiwala spelling in built dist/ (when built)", () => {
     const distDir = path.resolve("dist");
     if (!fs.existsSync(distDir)) return;
 
@@ -42,6 +44,8 @@ describe("frontend source and bundle privacy check", () => {
     for (const file of files) {
       const text = fs.readFileSync(file, "utf8");
       expect(text).not.toContain("GAS_WEBAPP_URL");
+      expect(text).not.toContain("ADMIN_KEY");
+      expect(text).not.toContain("GAS_ADMIN_SECRET");
       expect(text).not.toContain("script.google.com");
       expect(text).not.toContain("AKfycb");
       expect(text).not.toContain("Mumbaiwala");

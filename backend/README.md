@@ -40,13 +40,19 @@ Browser  --(same-origin /api/*)-->  Cloudflare Pages Functions  --(server-to-ser
 
 ---
 
-## 2. Adding Optional Personalised Households (`Guests` tab)
+## 2. Managing Personalised Guests (`/admin` Console or `Guests` tab)
 
-Even with `inviteOnly = FALSE`, you can create household rows in `Guests` to prefill names and enforce `maxParty` / `allowedEvents` caps when sharing `?g=TOKEN` links:
+You can add households either via the private **`/admin`** page on your live site or directly inside the `Guests` tab:
 
-1. In `Guests`, fill in `displayName` (col B), `maxParty` (col C, e.g. `4`), `allowedEvents` (col D, comma-separated e.g. `e1,e2,e3` or `e3`), optional `expectedPhone` in E.164 format (col E, e.g. `+919876543210`), `active` (`TRUE`/`FALSE`, col F), and `notes` (col G).
-2. Leave `code` (col A) blank for auto-generation, then run `fillMissingGuestCodes` from Apps Script to populate random 32-character hex tokens (all tokens must match `/^[A-Za-z0-9_-]{8,64}$/`).
+1. **Via `/admin` (recommended):**
+   - Set `ADMIN_KEY` (your chosen host passcode) in Cloudflare Pages → **Settings → Environment variables**.
+   - Visit `https://<your-site>.pages.dev/admin`, unlock with your passcode, paste one guest/family name per line, and click **Generate Personal Links**.
+   - Use **Send on WhatsApp** (1-on-1 per family) or **Copy Link**, and track `Yes` / `No` / `Pending` replies and `Sent` status.
+2. **Directly in Google Sheets (`Guests` tab):**
+   - Paste `displayName` in col B (`maxParty = 1`, `allowedEvents = e1,e2,e3`, `active = TRUE`), leave col A blank, and run `fillMissingGuestCodes` in Apps Script.
 3. Personalised link format: `https://<your-site>.pages.dev/?g=<TOKEN>`.
+   - Opening the bare URL without `?g=` shows a read-only invitation card (no RSVP recorded).
+   - Opening a valid `?g=<TOKEN>` shows a 1-tap `Yes, Inshallah` / `Can't make it` RSVP (no phone or headcount form required; default headcount `1`).
 
 ---
 
@@ -66,10 +72,13 @@ Even with `inviteOnly = FALSE`, you can create household rows in `Guests` to pre
 
 1. In the Cloudflare Dashboard → **Workers & Pages** → your Pages project → **Settings → Environment variables**:
    - Add `GAS_WEBAPP_URL` = your Apps Script `/exec` URL for both **Production** and **Preview** environments.
-   - Never add `GAS_WEBAPP_URL` as a `VITE_*` variable.
+   - Add `ADMIN_KEY` = your chosen secret passcode for unlocking `/admin`.
+   - *(Optional)* Add `GAS_ADMIN_SECRET` matching an `ADMIN_SECRET` Apps Script Property if you also want an extra shared secret between Cloudflare and Apps Script.
+   - Never add `GAS_WEBAPP_URL`, `ADMIN_KEY`, or `GAS_ADMIN_SECRET` as `VITE_*` variables.
 2. For local testing with Wrangler (`npx wrangler pages dev`), create a git-ignored `.dev.vars` file in the project root:
    ```text
    GAS_WEBAPP_URL=https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec
+   ADMIN_KEY=<YOUR_HOST_PASSCODE>
    ```
 
 ---

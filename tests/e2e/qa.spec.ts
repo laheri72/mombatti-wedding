@@ -62,8 +62,16 @@ test.describe("M7 Accessibility & Hardening QA", () => {
       });
     });
     await page.route("**/api/stats", (route) => route.fulfill({ json: MOCK_STATS }));
+    await page.route("**/api/guest?code=QA_TOK_1", (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          guest: { displayName: "Ali Bhai & family", maxParty: 1, allowedEvents: ["e3"] },
+        },
+      }),
+    );
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/?g=QA_TOK_1");
 
     const envelope = page.locator('[data-section="envelope-intro"]');
     await expect(envelope).toHaveAttribute("data-motion-tier", "lite");

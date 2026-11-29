@@ -1,5 +1,12 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — 1-Tap Token RSVP, Read-Only Bare Card & `/admin` Console
+
+- Replaced the 3-step RSVP form in `src/sections/RSVP.tsx` with a zero-friction **1-tap `Yes, Inshallah` / `Can't make it` flow** for personalized `/?g=TOKEN` links (default headcount `1` and `e3` Shaadi; zero name/phone/city/headcount/wish inputs), and made the bare URL (`/` without `?g=`) a **read-only invitation card**.
+- Removed unused form/schema modules (`src/lib/rsvpSchema.ts`, `src/lib/draftStorage.ts`, `tests/unit/rsvpSchema.test.ts`), eliminating `zod` from client bundles.
+- Added private **`/admin` host console** (`src/pages/Admin.tsx`, lazy-loaded) and **`/api/admin`** Cloudflare Pages Function (`functions/api/admin.ts`) protected by server-side `ADMIN_KEY` (and optional `GAS_ADMIN_SECRET`) for pasting bulk guest lists, generating `?g=` links, 1-tap `Send on WhatsApp`, and tracking `Sent` / `Yes` / `No` / `Pending` status.
+- Updated `backend/Code.gs` (`saveRsvp_`, `guest_` returning `currentStatus`, plus `admin_list`, `admin_bulk_add`, `admin_update`), `backend/README.md`, `docs/DECISIONS.md` (D19), unit tests (`appsScript.test.ts`, `gasProxy.test.ts`, `securityBundle.test.ts`), and E2E tests (`rsvp.spec.ts`, `qa.spec.ts`).
+
 ## 2026-11-29 — Content & Action Streamlining
 
 - Removed `StickyNav` top bar, `GroomMessage` ("Personal Note"), and `LiveBoard` ("Blessings & Attendance") sections from `App.tsx`, keeping a ruby hairline transition between `Hero` and `Invitation` while retaining `useWeddingStats` config sync for `RSVP`.

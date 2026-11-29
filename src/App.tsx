@@ -14,6 +14,12 @@ import { Programme } from "./sections/Programme";
 import { Venue } from "./sections/Venue";
 
 const RSVP = lazy(() => import("./sections/RSVP"));
+const Admin = lazy(() => import("./pages/Admin"));
+
+function isAdminPath(): boolean {
+  if (typeof window === "undefined") return false;
+  return /^\/admin\/?$/i.test(window.location.pathname);
+}
 
 function hasTokenOrRsvpHash(): boolean {
   if (typeof window === "undefined") return false;
@@ -39,13 +45,14 @@ export function App() {
   );
   const [mountRsvp, setMountRsvp] = useState<boolean>(() => hasTokenOrRsvpHash());
   const rsvpSentinelRef = useRef<HTMLDivElement | null>(null);
+  const adminRoute = isAdminPath();
   const { stats, refresh } = useWeddingStats(false);
 
   useEffect(() => subscribeMotionTier(setMotionTier), []);
 
-  // Defer loading the RSVP/Zod chunk until the user scrolls near #rsvp, clicks #rsvp, or browser is idle
+  // Defer loading the RSVP chunk until the user scrolls near #rsvp, clicks #rsvp, or browser is idle
   useEffect(() => {
-    if (mountRsvp) return;
+    if (adminRoute || mountRsvp) return;
 
     const onHash = () => {
       if (window.location.hash === "#rsvp") setMountRsvp(true);
@@ -79,11 +86,25 @@ export function App() {
       window.removeEventListener("hashchange", onHash);
       observer.disconnect();
     };
-  }, [mountRsvp]);
+  }, [adminRoute, mountRsvp]);
 
   const handleIntroDismissed = useCallback(() => {
     setIntroDismissed(true);
   }, []);
+
+  if (adminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-viewport bg-[var(--parchment-100)] p-8 text-center text-[var(--ruby-900)]">
+            Loading host console…
+          </div>
+        }
+      >
+        <Admin />
+      </Suspense>
+    );
+  }
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -129,7 +150,7 @@ export function App() {
                 aria-labelledby="rsvp-heading"
                 className="bg-[var(--parchment-card)] px-4 py-14 text-center text-[var(--ink)] sm:px-6 sm:py-18"
               >
-                <div className="mx-auto max-w-[640px]">
+                <div className="mx-auto max-w-[600px]">
                   <p className="font-display text-xs font-semibold tracking-[0.2em] uppercase text-[var(--ruby-800)]">
                     {wedding.copy.rsvpCta}
                   </p>
@@ -139,13 +160,6 @@ export function App() {
                   >
                     {wedding.copy.rsvpHeading}
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() => setMountRsvp(true)}
-                    className="mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-[var(--gold-500)] bg-[var(--ruby-800)] px-6 py-2.5 text-sm font-semibold text-[var(--parchment-100)]"
-                  >
-                    Open RSVP Form
-                  </button>
                 </div>
               </section>
             )}

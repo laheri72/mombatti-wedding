@@ -1,5 +1,7 @@
 export interface Env {
   GAS_WEBAPP_URL?: string;
+  ADMIN_KEY?: string;
+  GAS_ADMIN_SECRET?: string;
 }
 
 export const TOKEN_RE = /^[A-Za-z0-9_-]{8,64}$/;

@@ -322,6 +322,7 @@ describe("backend/Code.gs", () => {
         displayName: "Ali Bhai & family",
         maxParty: 4,
         allowedEvents: ["e1", "e3"],
+        currentStatus: null,
       },
     });
     expect(JSON.stringify(valid)).not.toContain("9876543210");
@@ -517,5 +518,71 @@ describe("backend/Code.gs", () => {
     );
     expect(rsvps.getCell(2, 25)).toBe("Table 1 host note");
     expect(rsvps.getCell(2, 21)).toBe(false);
+  });
+
+  it("supports 1-tap Yes/No token RSVPs without phone/consent, defaults headcount=1 and e3, and tracks currentStatus + admin actions", () => {
+    // Admin bulk add generates tokens and skips duplicate names
+    const added = JSON.parse(
+      gas.doPost({
+        postData: {
+          contents: JSON.stringify({
+            action: "admin_bulk_add",
+            names: ["Ali Bhai & family", "Mustafa Rampurawala", "ali bhai & family"],
+          }),
+        },
+      }).getContent(),
+    ) as { ok: boolean; added: Array<{ code: string; displayName: string }>; skippedDuplicates: string[] };
+
+    expect(added.ok).toBe(true);
+    expect(added.added).toHaveLength(2);
+    expect(added.skippedDuplicates).toEqual(["ali bhai & family"]);
+    const token = added.added[0]!.code;
+
+    // 1-tap Yes with zero phone/name/events/headcount/consent inputs
+    const yesRes = postRsvp(gas, {
+      inviteCode: token,
+      status: "yes",
+      elapsedMs: 3000,
+      submissionId: "tap-yes-1",
+    });
+    expect(yesRes.ok).toBe(true);
+    expect(yesRes.mode).toBe("created");
+
+    const rsvps = gas.sheets.get("RSVPs")!;
+    expect(rsvps.getCell(2, 6)).toBe("Ali Bhai & family");
+    expect(rsvps.getCell(2, 9)).toBe("yes");
+    expect(rsvps.getCell(2, 12)).toBe(true); // e3 defaulted
+    expect(rsvps.getCell(2, 13)).toBe(1); // adults defaulted to 1
+    expect(rsvps.getCell(2, 15)).toBe(1); // totalGuests = 1
+
+    const guestLookup = getGuest(gas, token);
+    expect(guestLookup.guest).toMatchObject({
+      displayName: "Ali Bhai & family",
+      currentStatus: "yes",
+    });
+
+    // Switch Yes -> No in place
+    const noRes = postRsvp(gas, {
+      inviteCode: token,
+      status: "no",
+      elapsedMs: 3000,
+      submissionId: "tap-no-2",
+    });
+    expect(noRes).toMatchObject({ ok: true, rsvpId: yesRes.rsvpId, mode: "updated" });
+    expect((getGuest(gas, token).guest as { currentStatus: string }).currentStatus).toBe("no");
+
+    // Admin mark sent + list summary
+    const upd = JSON.parse(
+      gas.doPost({
+        postData: { contents: JSON.stringify({ action: "admin_update", code: token, sent: true }) },
+      }).getContent(),
+    ) as { ok: boolean; sent: boolean };
+    expect(upd).toMatchObject({ ok: true, sent: true });
+
+    const listed = JSON.parse(
+      gas.doGet({ parameter: { action: "admin_list" } }).getContent(),
+    ) as { ok: boolean; summary: { total: number; sent: number; no: number; pending: number } };
+    expect(listed.ok).toBe(true);
+    expect(listed.summary).toMatchObject({ total: 2, sent: 1, no: 1, pending: 1 });
   });
 });

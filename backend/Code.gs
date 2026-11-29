@@ -111,13 +111,15 @@ function buildDashboard_(d) {
 
 function doGet(e) {
   try {
-    const action = String((e && e.parameter && e.parameter.action) || "stats");
+    const params = (e && e.parameter) || {};
+    const action = String(params.action || "stats");
     if (action === "stats") return json_(stats_());
-    if (action === "guest") return json_({ ok: true, guest: guest_(e.parameter.code) });
+    if (action === "guest") return json_({ ok: true, guest: guest_(params.code) });
+    if (action === "admin_list") return json_(adminList_(params));
     return json_({ ok: false, error: "Unknown action" });
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, error: "Service temporarily unavailable" });
+    return json_({ ok: false, error: publicError_(err) });
   }
 }
 
@@ -126,8 +128,11 @@ function doPost(e) {
   try {
     lock.waitLock(CFG.LOCK_WAIT_MS);
     const raw = e && e.postData && e.postData.contents ? e.postData.contents : "";
-    if (!raw || raw.length > 16000) throw new Error("invalid_payload");
+    if (!raw || raw.length > 32000) throw new Error("invalid_payload");
     const payload = JSON.parse(raw);
+    const action = String((payload && payload.action) || "rsvp");
+    if (action === "admin_bulk_add") return json_(adminBulkAdd_(payload));
+    if (action === "admin_update") return json_(adminUpdateGuest_(payload));
     const result = saveRsvp_(payload);
     if (!result.deduplicated) {
       CacheService.getScriptCache().remove("public_stats_v2");
@@ -153,14 +158,6 @@ function saveRsvp_(d) {
     if (Date.now() > deadlineMs) throw new Error("closed");
   }
 
-  const name = clean_(d.name, 80);
-  const phone = normPhone_(d.phone, d.countryCode);
-  const status = ["yes", "maybe", "no"].includes(String(d.status)) ? String(d.status) : "";
-  if (name.length < 2) throw new Error("name");
-  if (!phone) throw new Error("phone");
-  if (!status) throw new Error("status");
-  if (d.consent !== true) throw new Error("consent");
-
   const rawCode = String(d.inviteCode || "").trim();
   if (rawCode && !TOKEN_RE.test(rawCode)) throw new Error("invite");
   const code = rawCode ? rawCode.toUpperCase() : "";
@@ -169,11 +166,21 @@ function saveRsvp_(d) {
   if (rawCode && !guest) throw new Error("invite");
   if (guest && guest.active !== true) throw new Error("invite");
 
-  if (guest && guest.expectedPhone) {
+  const name = clean_(d.name, 80) || (guest ? guest.displayName : "");
+  const rawPhone = String(d.phone == null ? "" : d.phone).trim();
+  const phone = rawPhone ? normPhone_(d.phone, d.countryCode) : "";
+  const status = ["yes", "maybe", "no"].includes(String(d.status)) ? String(d.status) : "";
+  if (name.length < 2) throw new Error("name");
+  if (rawPhone && !phone) throw new Error("phone");
+  if (!guest && !phone) throw new Error("phone");
+  if (!status) throw new Error("status");
+  if (!guest && d.consent !== true) throw new Error("consent");
+
+  if (guest && guest.expectedPhone && phone) {
     if (guest.expectedPhone !== phone) throw new Error("phone_mismatch");
   }
 
-  const allowed = guest ? guest.allowedEvents : ["e1", "e2", "e3"];
+  const allowed = guest && guest.allowedEvents.length ? guest.allowedEvents : ["e1", "e2", "e3"];
   const inputEvents = (d.events && typeof d.events === "object" && !Array.isArray(d.events)) ? d.events : {};
   const events = {};
   ["e1", "e2", "e3"].forEach(k => {
@@ -181,6 +188,11 @@ function saveRsvp_(d) {
     if (selected && allowed.indexOf(k) === -1) throw new Error("event_not_allowed");
     events[k] = selected;
   });
+
+  if (guest && status !== "no" && !["e1", "e2", "e3"].some(k => events[k])) {
+    const fallbackEvent = allowed.indexOf("e3") !== -1 ? "e3" : allowed[0];
+    if (fallbackEvent) events[fallbackEvent] = true;
+  }
 
   let adults = 0;
   let kids = 0;
@@ -191,8 +203,8 @@ function saveRsvp_(d) {
     adults = 0;
     kids = 0;
   } else {
-    adults = integer_(d.adults);
-    kids = integer_(d.kids);
+    adults = d.adults === undefined && guest ? 1 : integer_(d.adults);
+    kids = d.kids === undefined && guest ? 0 : integer_(d.kids);
     if (adults === null || adults < 1) throw new Error("adults");
     if (kids === null || kids < 0) throw new Error("kids");
     if (adults + kids > maxParty) throw new Error("party_limit");
@@ -342,10 +354,176 @@ function stats_() {
 function guest_(code) {
   const g = guestRecord_(code);
   if (!g || g.active !== true) return null;
+  let currentStatus = null;
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("RSVPs");
+  if (sh && sh.getLastRow() > 1) {
+    const values = sh.getRange(2, 1, sh.getLastRow() - 1, C.status).getValues();
+    const targetKey = "invite:" + g.code;
+    for (let i = 0; i < values.length; i++) {
+      const rowKey = String(values[i][C.householdKey - 1] || "").trim();
+      const rowCode = String(values[i][C.inviteCode - 1] || "").trim().toUpperCase();
+      if (rowKey === targetKey || rowCode === g.code) {
+        const s = String(values[i][C.status - 1] || "").trim().toLowerCase();
+        if (s === "yes" || s === "maybe" || s === "no") currentStatus = s;
+        break;
+      }
+    }
+  }
   return {
     displayName: g.displayName,
     maxParty: g.maxParty,
-    allowedEvents: g.allowedEvents
+    allowedEvents: g.allowedEvents,
+    currentStatus: currentStatus
+  };
+}
+
+function assertAdmin_(secret) {
+  if (typeof PropertiesService === "undefined") return;
+  const expected = String(PropertiesService.getScriptProperties().getProperty("ADMIN_SECRET") || "").trim();
+  if (expected && String(secret || "").trim() !== expected) {
+    throw new Error("unauthorized");
+  }
+}
+
+function adminList_(params) {
+  assertAdmin_(params && params.secret);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Guests");
+  const rSheet = ss.getSheetByName("RSVPs");
+
+  const rsvpByCode = {};
+  if (rSheet && rSheet.getLastRow() > 1) {
+    const rRows = rSheet.getRange(2, 1, rSheet.getLastRow() - 1, HEAD.length).getValues();
+    rRows.forEach(r => {
+      const code = String(r[C.inviteCode - 1] || "").trim().toUpperCase();
+      if (!code) return;
+      const st = String(r[C.status - 1] || "").trim().toLowerCase();
+      rsvpByCode[code] = {
+        status: (st === "yes" || st === "maybe" || st === "no") ? st : null,
+        totalGuests: Number(r[C.totalGuests - 1]) || 0,
+        updatedAt: r[C.updatedAt - 1] instanceof Date ? r[C.updatedAt - 1].toISOString() : ""
+      };
+    });
+  }
+
+  const guests = [];
+  const summary = { total: 0, sent: 0, yes: 0, no: 0, pending: 0 };
+  if (gSheet && gSheet.getLastRow() > 1) {
+    const cols = Math.max(GUEST_HEAD.length + 1, gSheet.getLastColumn ? gSheet.getLastColumn() : GUEST_HEAD.length + 1);
+    const gRows = gSheet.getRange(2, 1, gSheet.getLastRow() - 1, cols).getValues();
+    gRows.forEach(r => {
+      const code = String(r[0] || "").trim().toUpperCase();
+      const displayName = String(r[1] || "").trim();
+      if (!code && !displayName) return;
+      const active = !isFalse_(r[5]);
+      const sent = isTrue_(r[7]);
+      const reply = rsvpByCode[code] || null;
+      const status = reply ? reply.status : null;
+      if (active) {
+        summary.total++;
+        if (sent) summary.sent++;
+        if (status === "yes") summary.yes++;
+        else if (status === "no") summary.no++;
+        else summary.pending++;
+      }
+      guests.push({
+        code: code,
+        displayName: displayName,
+        maxParty: Math.max(1, Math.min(30, integer_(r[2]) || CFG.DEFAULT_MAX_PARTY)),
+        active: active,
+        notes: String(r[6] || ""),
+        sent: sent,
+        status: status,
+        totalGuests: reply ? reply.totalGuests : 0,
+        updatedAt: reply ? reply.updatedAt : ""
+      });
+    });
+  }
+
+  return { ok: true, guests: guests, summary: summary };
+}
+
+function adminBulkAdd_(d) {
+  assertAdmin_(d && d.secret);
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Guests");
+  if (!sh) throw new Error("missing_sheet");
+  if (String(sh.getRange(1, 8).getValues()[0][0] || "").trim() === "") {
+    sh.getRange(1, 8).setValue("sent").setFontWeight("bold").setBackground("#741629").setFontColor("#FFFFFF");
+  }
+
+  const existingNames = {};
+  const last = sh.getLastRow();
+  if (last > 1) {
+    sh.getRange(2, 2, last - 1, 1).getValues().forEach(r => {
+      const n = String(r[0] || "").trim().toLowerCase();
+      if (n) existingNames[n] = true;
+    });
+  }
+
+  const inputNames = Array.isArray(d.names) ? d.names.slice(0, 200) : [];
+  const added = [];
+  const skippedDuplicates = [];
+  const rowsToInsert = [];
+
+  inputNames.forEach(raw => {
+    const cleanName = clean_(raw, 80);
+    if (cleanName.length < 2) return;
+    const key = cleanName.toLowerCase();
+    if (existingNames[key]) {
+      skippedDuplicates.push(cleanName);
+      return;
+    }
+    existingNames[key] = true;
+    const code = Utilities.getUuid().replace(/-/g, "").slice(0, 10).toUpperCase();
+    rowsToInsert.push([code, cleanName, 1, "e1,e2,e3", "", true, "", false]);
+    added.push({ code: code, displayName: cleanName });
+  });
+
+  if (rowsToInsert.length > 0) {
+    const startRow = Math.max(2, last + 1);
+    sh.getRange(startRow, 1, rowsToInsert.length, 1).setNumberFormat("@");
+    sh.getRange(startRow, 1, rowsToInsert.length, 8).setValues(rowsToInsert);
+    sh.getRange(startRow, 6, rowsToInsert.length, 1).insertCheckboxes();
+    sh.getRange(startRow, 8, rowsToInsert.length, 1).insertCheckboxes();
+  }
+
+  return { ok: true, added: added, skippedDuplicates: skippedDuplicates };
+}
+
+function adminUpdateGuest_(d) {
+  assertAdmin_(d && d.secret);
+  const rawCode = String((d && d.code) || "").trim().toUpperCase();
+  if (!TOKEN_RE.test(rawCode)) throw new Error("invite");
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Guests");
+  if (!sh || sh.getLastRow() < 2) throw new Error("invite");
+
+  const last = sh.getLastRow();
+  const codes = sh.getRange(2, 1, last - 1, 1).getValues();
+  let rowIndex = 0;
+  for (let i = 0; i < codes.length; i++) {
+    if (String(codes[i][0] || "").trim().toUpperCase() === rawCode) {
+      rowIndex = i + 2;
+      break;
+    }
+  }
+  if (!rowIndex) throw new Error("invite");
+
+  if (typeof d.active === "boolean") {
+    sh.getRange(rowIndex, 6).setValues([[d.active]]).insertCheckboxes();
+  }
+  if (typeof d.sent === "boolean") {
+    if (String(sh.getRange(1, 8).getValues()[0][0] || "").trim() === "") {
+      sh.getRange(1, 8).setValue("sent").setFontWeight("bold").setBackground("#741629").setFontColor("#FFFFFF");
+    }
+    sh.getRange(rowIndex, 8).setValues([[d.sent]]).insertCheckboxes();
+  }
+
+  const row = sh.getRange(rowIndex, 1, 1, 8).getValues()[0];
+  return {
+    ok: true,
+    code: rawCode,
+    active: !isFalse_(row[5]),
+    sent: isTrue_(row[7])
   };
 }
 
@@ -472,6 +650,7 @@ function publicError_(err) {
     email: "Please enter a valid email address.",
     spam: "Please try again.",
     no_events_for_no: "A decline response cannot include attendance.",
+    unauthorized: "Unauthorized.",
   };
   return safe[code] || "We couldn't save your reply. Please try again.";
 }
