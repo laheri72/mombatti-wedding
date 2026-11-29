@@ -18,8 +18,8 @@ You are the implementation agent for a real family wedding invitation. Read the 
 
 1. **Facts come from one file:** `src/data/wedding.ts`. Components must not hardcode names, dates, times, programme labels, venue, family sign-off, or contact details.
 2. **No invented information:** do not invent event end-times, map coordinates, contact numbers, dress code, accommodation, parking, family relationships, or religious text. Use explicit `TODO` / hidden states until approved.
-3. **Backend path:** browser → same-origin `/api/*` Cloudflare Pages Functions → Apps Script Web App → private Google Sheet. Never call the Apps Script `/exec` URL directly from browser `fetch()`.
-4. **No secrets in Vite variables:** `VITE_*` values are public. `GAS_WEBAPP_URL` belongs in Cloudflare Pages Functions environment variables only.
+3. **Backend path:** browser → same-origin `/api/*` Cloudflare Pages Functions → Cloudflare D1 SQLite (`DB` binding). Do not expose DB bindings or secrets directly to the browser.
+4. **No secrets in Vite variables:** `VITE_*` values are public. `ADMIN_KEY` and Cloudflare D1 bindings (`DB`) belong in Cloudflare Pages Functions environment configuration only.
 5. **Privacy:** never expose phone, email, invite-token lists, expected phone numbers, host notes, or unapproved wishes from public endpoints.
 6. **Invitation codes:** random, unguessable, server-validated. Enforce active state, allowed event IDs, and maximum party size on the server.
 7. **RSVP counts:** `adults + kids` must be validated as one total against `maxParty`. Do not merely clamp each field independently.

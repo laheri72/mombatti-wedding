@@ -1,73 +1,72 @@
 import { describe, expect, it, vi } from "vitest";
+import { createMockD1 } from "./dbApi.test";
 import { onRequestGet as onGetStats } from "../../functions/api/stats";
 import { onRequestGet as onGetGuest } from "../../functions/api/guest";
 import { onRequestPost as onPostRsvp } from "../../functions/api/rsvp";
+import type { Env } from "../../functions/_lib/db";
 
-function makeCtx(request: Request, gasUrl = "https://script.google.com/macros/s/smoke/exec") {
+function makeCtx(request: Request, db: D1Database) {
   return {
     request,
-    env: { GAS_WEBAPP_URL: gasUrl },
+    env: { DB: db },
     params: {},
     waitUntil: vi.fn(),
     passThroughOnException: vi.fn(),
     next: vi.fn(),
     data: {},
-  } as unknown as Parameters<PagesFunction<{ GAS_WEBAPP_URL?: string }>>[0];
+  } as unknown as Parameters<PagesFunction<Env>>[0];
 }
 
-describe("Cloudflare Pages Functions smoke tests", () => {
-  it("routes /api/stats, /api/guest, and /api/rsvp cleanly without leaking GAS_WEBAPP_URL", async () => {
-    const secretUrl = "https://script.google.com/macros/s/SECRET_DEPLOY_ID/exec";
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(async (input: string) => {
-        if (input.includes("action=stats")) {
-          return new Response(
-            JSON.stringify({
-              ok: true,
-              serverNow: "2026-11-28T15:00:00.000Z",
-              config: { banner: "", rsvpOpen: true, publicCounters: true, wishesWallEnabled: true },
-              counters: { householdsYes: 0, guestsYes: 0, events: { e1: 0, e2: 0, e3: 0 } },
-              wall: [],
-            }),
-            { status: 200 },
-          );
-        }
-        if (input.includes("action=guest")) {
-          return new Response(
-            JSON.stringify({ ok: true, guest: null }),
-            { status: 200 },
-          );
-        }
-        return new Response(
-          JSON.stringify({ ok: true, rsvpId: "smoke-id", mode: "created" }),
-          { status: 200 },
-        );
-      }),
-    );
+describe("Cloudflare Pages Functions D1 smoke tests", () => {
+  it("routes /api/stats, /api/guest, and /api/rsvp cleanly against D1 without external leaks", async () => {
+    const { db, guests } = createMockD1();
+    guests.push({
+      code: "SMOKE_TOK_1",
+      display_name: "Smoke Family",
+      normalized_name: "smoke family",
+      expected_guests: 1,
+      max_party: 1,
+      allowed_events: '["e1","e2","e3"]',
+      active: 1,
+      archived: 0,
+      sent: 1,
+      sent_at: "2026-11-29T12:00:00.000+05:30",
+      status: "pending",
+      total_guests: 0,
+      responded_at: null,
+      reply_source: null,
+      host_notes: "",
+      last_submission_id: null,
+      created_at: "2026-11-29T12:00:00.000+05:30",
+      updated_at: "2026-11-29T12:00:00.000+05:30",
+    });
 
-    const statsRes = await onGetStats(makeCtx(new Request("https://site.pages.dev/api/stats"), secretUrl));
+    const statsRes = await onGetStats(makeCtx(new Request("https://site.pages.dev/api/stats"), db));
     expect(statsRes.status).toBe(200);
     expect(statsRes.headers.get("Cache-Control")).toBe("public, s-maxage=20");
-    expect(await statsRes.text()).not.toContain("SECRET_DEPLOY_ID");
+    expect(await statsRes.text()).not.toContain("SMOKE_TOK_1");
 
-    const guestRes = await onGetGuest(makeCtx(new Request("https://site.pages.dev/api/guest?code=VALID_CODE_1"), secretUrl));
+    const guestRes = await onGetGuest(
+      makeCtx(new Request("https://site.pages.dev/api/guest?code=SMOKE_TOK_1"), db),
+    );
     expect(guestRes.status).toBe(200);
     expect(guestRes.headers.get("Cache-Control")).toBe("no-store");
+    expect(await guestRes.json()).toMatchObject({
+      ok: true,
+      guest: { displayName: "Smoke Family" },
+    });
 
     const rsvpRes = await onPostRsvp(
       makeCtx(
         new Request("https://site.pages.dev/api/rsvp", {
           method: "POST",
-          body: JSON.stringify({ name: "Smoke Test", phone: "+919876543210" }),
+          body: JSON.stringify({ inviteCode: "SMOKE_TOK_1", status: "yes", submissionId: "s-1" }),
         }),
-        secretUrl,
+        db,
       ),
     );
     expect(rsvpRes.status).toBe(200);
     expect(rsvpRes.headers.get("Cache-Control")).toBe("no-store");
-    expect(await rsvpRes.text()).not.toContain("SECRET_DEPLOY_ID");
-
-    vi.unstubAllGlobals();
+    expect(await rsvpRes.json()).toEqual({ ok: true, rsvpId: "SMOKE_TOK_1", mode: "created" });
   });
 });

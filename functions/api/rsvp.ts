@@ -1,17 +1,19 @@
-import { callGas, TOKEN_RE, type Env } from "../_lib/gas";
+import { handleSubmitRsvp, requireDb, type Env } from "../_lib/db";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const raw = await request.text();
   if (!raw) {
     return Response.json(
       { ok: false, error: "Please check your response." },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
+      { status: 400, headers: NO_STORE },
     );
   }
   if (raw.length > 16000) {
     return Response.json(
       { ok: false, error: "Please check your response." },
-      { status: 413, headers: { "Cache-Control": "no-store" } },
+      { status: 413, headers: NO_STORE },
     );
   }
 
@@ -21,38 +23,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } catch {
     return Response.json(
       { ok: false, error: "Please check your response." },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
+      { status: 400, headers: NO_STORE },
     );
   }
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return Response.json(
       { ok: false, error: "Please check your response." },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
+      { status: 400, headers: NO_STORE },
     );
   }
 
-  const record = payload as Record<string, unknown>;
-  if (
-    record.inviteCode !== undefined &&
-    record.inviteCode !== null &&
-    String(record.inviteCode).trim() !== ""
-  ) {
-    const code = String(record.inviteCode).trim();
-    if (!TOKEN_RE.test(code)) {
-      return Response.json(
-        {
-          ok: false,
-          error: "This invitation link is invalid or inactive. Please contact the family.",
-        },
-        { status: 400, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-  }
+  const db = requireDb(env);
+  if (db instanceof Response) return db;
 
-  return callGas(env, {}, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify(payload),
-  });
+  try {
+    return await handleSubmitRsvp(db, payload as Record<string, unknown>);
+  } catch {
+    return Response.json(
+      { ok: false, error: "RSVP service is temporarily unavailable." },
+      { status: 502, headers: NO_STORE },
+    );
+  }
 };

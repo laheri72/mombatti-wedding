@@ -1,5 +1,11 @@
 # Changelog — Mohammed WEDS Fatema
 
+## 2026-11-29 — Milestone D1-1: Cloudflare D1 Backend Migration
+
+- Added version-controlled schema migration `migrations/0001_init.sql` (`guests`, `rsvp_history`, `config` tables and covering indexes).
+- Created `functions/_lib/db.ts` and switched `/api/stats`, `/api/guest`, `/api/rsvp`, and `/api/admin` Pages Functions from Google Apps Script proxy calls (`gas.ts`) to native Cloudflare D1 (`env.DB`) queries with explicit `+05:30` IST timestamps, atomic `db.batch` updates, idempotent `submissionId` handling, and `rsvp_history` audit trail logging.
+- Updated `AGENTS.md` (Rule 3–4) and `docs/DECISIONS.md` (D20), replaced `tests/unit/gasProxy.test.ts` with `tests/unit/dbApi.test.ts`, and updated `tests/unit/functionsSmoke.test.ts` for D1 verification.
+
 ## 2026-11-29 — Personalized Opening Envelope, Jewel Theme & Cursor Glitter
 
 - Lifted shared guest lookup (`fetchGuest`) into `App.tsx` (single fetch per load, zero duplicate loading steps) and preloaded `RSVP` earlier so `EnvelopeIntro` greets invited `?g=TOKEN` guests immediately on the opening sealed envelope (`For <Display Name>`) while `RSVP` renders without a secondary spinner.

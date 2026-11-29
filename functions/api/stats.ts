@@ -1,4 +1,17 @@
-import { callGas, type Env } from "../_lib/gas";
+import { handleStats, requireDb, type Env } from "../_lib/db";
 
-export const onRequestGet: PagesFunction<Env> = ({ env }) =>
-  callGas(env, { action: "stats" }, undefined, "public, s-maxage=20");
+const NO_STORE = { "Cache-Control": "no-store" };
+
+export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+  const db = requireDb(env);
+  if (db instanceof Response) return db;
+
+  try {
+    return await handleStats(db);
+  } catch {
+    return Response.json(
+      { ok: false, error: "Unable to load updates right now." },
+      { status: 502, headers: NO_STORE },
+    );
+  }
+};

@@ -1,4 +1,11 @@
-import { callGas, TOKEN_RE, type Env } from "../_lib/gas";
+import {
+  handleAdminBulkAdd,
+  handleAdminList,
+  handleAdminUpdate,
+  requireDb,
+  TOKEN_RE,
+  type Env,
+} from "../_lib/db";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -34,13 +41,21 @@ function authorize(request: Request, env: Env): Response | null {
   return null;
 }
 
-export const onRequestGet: PagesFunction<Env> = ({ request, env }) => {
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const denied = authorize(request, env);
   if (denied) return denied;
 
-  const params: Record<string, string> = { action: "admin_list" };
-  if (env.GAS_ADMIN_SECRET) params.secret = env.GAS_ADMIN_SECRET;
-  return callGas(env, params, undefined, "no-store");
+  const db = requireDb(env);
+  if (db instanceof Response) return db;
+
+  try {
+    return await handleAdminList(db);
+  } catch {
+    return Response.json(
+      { ok: false, error: "Unable to load guest list." },
+      { status: 502, headers: NO_STORE },
+    );
+  }
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -73,6 +88,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     );
   }
 
+  const db = requireDb(env);
+  if (db instanceof Response) return db;
+
   if (action === "admin_bulk_add") {
     if (!Array.isArray(rec.names) || rec.names.length === 0 || rec.names.length > 200) {
       return Response.json(
@@ -80,20 +98,35 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         { status: 400, headers: NO_STORE },
       );
     }
-  } else if (!TOKEN_RE.test(String(rec.code ?? "").trim())) {
+
+    try {
+      return await handleAdminBulkAdd(db, rec.names);
+    } catch {
+      return Response.json(
+        { ok: false, error: "Unable to generate personal links." },
+        { status: 502, headers: NO_STORE },
+      );
+    }
+  }
+
+  const code = String(rec.code ?? "").trim();
+  if (!TOKEN_RE.test(code)) {
     return Response.json(
       { ok: false, error: "Invalid guest token code." },
       { status: 400, headers: NO_STORE },
     );
   }
 
-  const forwarded = env.GAS_ADMIN_SECRET
-    ? { ...rec, secret: env.GAS_ADMIN_SECRET }
-    : rec;
-
-  return callGas(env, {}, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify(forwarded),
-  });
+  try {
+    return await handleAdminUpdate(db, {
+      code,
+      sent: rec.sent,
+      active: rec.active,
+    });
+  } catch {
+    return Response.json(
+      { ok: false, error: "Unable to update guest status." },
+      { status: 502, headers: NO_STORE },
+    );
+  }
 };
